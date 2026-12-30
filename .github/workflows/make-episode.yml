@@ -1,0 +1,51 @@
+name: Make episode video
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0
+      - run: npm ci && pip install -r requirements.txt
+      - run: ./prep.sh && FIRST=1 ./render.sh
+      - uses: actions/upload-artifact@v7
+        with: { name: layers-0, path: build, retention-days: 2 }
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6, 7, 8] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v8
+        with: { name: layers-0, path: build }
+      - run: SHARD=${{ matrix.share }}/8 ./render.sh
+      - uses: actions/upload-artifact@v7
+        with: { name: "layers-${{ matrix.share }}", path: build/f, retention-days: 2 }
+  edit:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13", cache: pip }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && pip install -r requirements.txt
+      - uses: actions/download-artifact@v8
+        with: { name: layers-0, path: build }
+      - uses: actions/download-artifact@v8
+        with: { pattern: "layers-[1-8]", path: build/f, merge-multiple: true }
+      - run: mkdir -p out && python3 src/edit.py out/ep01.mp4
+      - uses: actions/upload-artifact@v7
+        with: { name: wrong-number-ep01, path: out/ep01.mp4, if-no-files-found: error }

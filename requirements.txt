@@ -1,0 +1,7 @@
+bpy==5.3.1
+kokoro-onnx==0.7.0
+numpy
+scipy
+soundfile
+opencv-python-headless
+Pillow
