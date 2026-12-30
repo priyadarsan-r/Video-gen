@@ -14,7 +14,7 @@ still('photo', 'photo', 'photo', 330); still('inhand', 'inhand', 'white', 430)
 for k, c in dict(feet=480, empty=370).items(): still('hallway', 'hallway', f'hall_{k}', c, f'--layer {k}')
 for k, c in dict(s03=230, s05=290, s07=460, s10=480, s11=440, s15=390).items(): still(k, k + '_set', 'lock_11' if k == 's15' else 'plate', c, '--layer set')
 o, few = f'--w {W} --n {S}', f'--w {W} --n 2'     # the lock is still and plain, so two samples are enough
-for k, d, c in (('s03', 3.6, 20), ('s05', 3.0, 24), ('s07', 5.2, 18), ('s10', 3.0, 27), ('s11', 4.0, 21), ('s15', 3.2, 15)): frames(k, k, d, c, 3, o)
+for k, d, c in (('s03', 3.6, 22), ('s05', 3.0, 26), ('s07', 5.2, 23), ('s10', 3.0, 30), ('s11', 4.0, 23), ('s15', 3.2, 17)): frames(k, k, d, c, 3, o)
 frames('call', 'call', 4.8, 19, 3, o); frames('latch', 'latch', 4.0, 24, 3, few); frames('latch', 'latch', 0, 34, 2, few, only=[83, 85, 87, 89]); frames('lock', 'lock', 2.1, 25, 3, few)
 frames('call', 'call_set', 4.8, 12, 5, '--w 324 --n 8 --layer set', 4)
 if __name__ == '__main__':
