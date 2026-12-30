@@ -61,7 +61,7 @@ def build(p, V):
             if l.get('speak'): e['say'] = l['speak']
             if l.get('label') or not seen or 'call' in s or 'split' in s: e['label'] = l.get('label') or l['who'].capitalize()
             if e.get('label') == lead.capitalize(): e.pop('label')
-            if 'split' in s: e['shot'] = f'{sid}_{"ab"[int(l.get("side", next(k for k, x in enumerate(s["split"]) if x["who"] == l["who"])))]}'
+            if 'split' in s: e['y'] = 1640; e['shot'] = f'{sid}_{"ab"[int(l.get("side", next(k for k, x in enumerate(s["split"]) if x["who"] == l["who"])))]}'
             mine.append(e); at += (V[lid]['spoken'] if V else .4 * len(l['say'].split())) + float(l.get('pause', .16))
         speech = at + .22 if ls else 0
         if 'chat' in s: q.update(type='chat', who=s.get('who', lead), name=s['chat'], pic=pic(s['chat']), time=s.get('time', time), pm=s.get('pm', ' PM'), seen=s.get('seen', 'online'), old=s.get('old', []), msg=s['msg'], at=.25); time = q['time']; dur = max(1.6, .8 + .27 * len(s['msg'].split())); fx = ['buzz@0', 'message@.28', 'hit@.3']
@@ -84,7 +84,7 @@ def build(p, V):
             name, _, r = f.partition('@'); a, _, ln = r.partition(':'); e = dict(t=round(t + float(a or 0), 3), name=name)
             if name in ('heartbeat', 'ringtone', 'airport', 'riser', 'siren', 'tick', 'traffic', 'piano', 'steps'): e['dur'] = float(ln or max(1.3, dur))
             X.append(e); name == 'thunder' and FL.extend((e['t'], round(e['t'] + .2, 3)))
-        if s.get('hook'): H.append(dict(t=round(t, 3) if i == 0 else round(t + .08, 3), d=round(min(2.2, dur - .1) if i else dur, 3), y=1540 if i == 0 else 1230 if 'call' in s else 1010 if 'split' in s else 340, text=s['hook']))
+        if s.get('hook'): H.append(dict(t=round(t, 3) if i == 0 else round(t + .08, 3), d=round(min(2.2, dur - .1) if i else dur, 3), y=1540 if i == 0 else 1230 if 'call' in s else 950 if 'split' in s else 340, text=s['hook']))
         S.append(q); L += mine; t += dur
     if not any(x['name'] == 'riser' for x in X) and len(S) > 3: a = S[-3]['start']; X.append(dict(t=a, name='riser', dur=round(S[-1]['start'] - a, 2)))
     if not 32 <= t <= 80: print(f'WARNING {p}: {t:.0f} seconds long')

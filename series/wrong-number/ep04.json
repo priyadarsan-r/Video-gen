@@ -13,7 +13,7 @@
   {"who": "mia", "room": "study", "move": "cry", "say": "Three years, Leo. You lied for three years.", "cam": "right"},
   {"chat": "Dad", "msg": "Ask him about the car.", "time": "12:02", "old": [["Today", "They are twins."]], "pm": " AM"},
   {"who": "mia", "room": "study", "move": "think", "say": "The car?", "how": "whisper", "cam": "left"},
-  {"insert": "photo", "hook": "Her father died in that car.", "fx": ["piano@0:1.8"], "min": 2},
+  {"insert": "photo", "hook": "That car killed her father.", "fx": ["piano@0:1.8"], "min": 2},
   {"who": "mia", "room": "study", "move": "question", "say": "Leo. Who was driving the car that hit my dad?", "phone": 1},
   {"call": "leo", "room": "taxi", "move": "recoil", "selfroom": "study", "selfmove": "dread", "min": 1.5, "fx": ["heartbeat@0:1.4"]},
   {"call": "leo", "room": "taxi", "move": "cry", "selfroom": "study", "selfmove": "shock", "say": "Adam. It was Adam.", "cam": "close"},
