@@ -1,6 +1,6 @@
 """Every camera set-up of Episode 1.  python shots.py <shot> <out-dir> [first last step] [--w 648] [--n 16] [--threads 2]"""
 import sys, os, json, time, argparse; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sets import *
+from sets import *; from actors import Actor
 ap = argparse.ArgumentParser(); ap.add_argument('shot'); ap.add_argument('out'); ap.add_argument('frames', nargs='*', type=int); ap.add_argument('--w', type=int, default=648); ap.add_argument('--n', type=int, default=16); ap.add_argument('--threads', type=int, default=0); ap.add_argument('--layer', default='act'); a = ap.parse_args()
 B = f'{ROOT}/build'; VO = json.load(open(f'{B}/voices.json')) if os.path.exists(f'{B}/voices.json') else {}; FPS = 24
 DAD = f'{B}/dad.png'; os.makedirs(a.out, exist_ok=True)
@@ -30,9 +30,9 @@ def act(h, t, t0, d, who='mia'):
     for l in d.get('lines', []):
         q = talk(h, LINE[l], t0, t); m = {k: max(m[k], q[k]) for k in m}
     gx, gz = g('gx') + dart, g('gz'); down = max(0, -gz - 3) / 13; gz += down * 6; bl = max(bl, .30 * down); hush = .55 if 'l1' in d.get('lines', []) else 1; m = {k: x * hush * (d.get('lips', 1) if k in ('mouthUpperUp', 'mouthLowerDown', 'mouthStretch') else .5 + .5 * d.get('lips', 1)) for k, x in m.items()}   # lids follow the eyes down; a whisper opens the mouth less
-    h.face(eyeBlink=min(bl, 1), eyeWide=wide * (1 - bl), browInnerUp=g('worry') * .85, browDown=g('frown') * .6, browOuterUp=g('brow') * .5, mouthSmile=g('smile') * .55, eyeSquint=g('smile') * .35 + g('squint'), cheekSquint=g('smile') * .3, noseSneer=g('fear') * .12, mouthFrown=g('sad') * .4, **m)
+    ex = dict(smile=g('smile'), wide=wide, blink=min(bl, 1), worry=g('worry'), frown=g('frown'), brow=g('brow') + .5 * wide, sad=g('sad'), squint=g('squint'), jaw=m['jawOpen'] * 1.5, oo=m['mouthFunnel'] * 1.3, stretch=m['mouthStretch'] * 1.2); h.face(**ex)
     h.gaze(gx, gz); br = math.sin(t * 2 * math.pi / (3.4 - 1.5 * g('fear')))
-    h.head(g('tilt') + .35 * wob(t * .8, 1) + br * .15, g('roll') + .4 * wob(t * .7, 4), g('yaw') + .6 * wob(t * .6, 2)); h.turn('spine01', -.45 * br, 0, 0); h.turn('clavicle.L', 0, -.7 * br - 2 * g('fear'), 0); h.turn('clavicle.R', 0, .7 * br + 2 * g('fear'), 0)
+    h.head(g('tilt') + .35 * wob(t * .8, 1) + br * .15, g('roll') + .4 * wob(t * .7, 4), g('yaw') + .6 * wob(t * .6, 2)); h.pose('spine01', -.45 * br, 0, 0); h.pose('clavicle.L', 0, -.7 * br - 2 * g('fear'), 0); h.pose('clavicle.R', 0, .7 * br + 2 * g('fear'), 0)
 def place(h, loc, z): h.arm.location = loc; h.arm.rotation_euler = (0, 0, math.radians(z))
 def phonelight(p, t): l = light('AREA', p, 1, (.50, .70, 1), .09, t); return l
 
@@ -55,14 +55,14 @@ def render(cam, upd, dur, path):
 def closeup(name):
     """Two layers that share one camera: the set (plate, or its moving part) and the person. --layer picks which."""
     d = CLOSE[name]; start(); bg = a.layer == 'set'; H = None
-    if bg: h = CAST['mia'](); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012; start(); h = None; H = Hall(DAD, feet=False, dim=2.3) if d['set'] != 'room' else Room()
-    else: h = CAST['mia'](); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012     # her eye height, and how far her eyes sit in front of her feet
-    ez = EZ; zf = ez - .066 + d.get('zoff', 0); D_ = d['dist'] * 1.06; glow_ = None; Lp = Vector((.398, .014, 1.06)); put = lambda *k: place(h, *k) if h else None; w = bpy.context.scene.world.node_tree.nodes['Background'].inputs[0]
+    if bg: h = Actor('mia'); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012; start(); h = None; H = Hall(DAD, feet=False, dim=2.3) if d['set'] != 'room' else Room()
+    else: h = Actor('mia'); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012     # her eye height, and how far her eyes sit in front of her feet
+    ez = EZ; zf = ez - .066 + d.get('zoff', 0); D_ = d['dist'] * 1.16; glow_ = None; Lp = Vector((.398, .014, 1.06)); put = lambda *k: place(h, *k) if h else None; w = bpy.context.scene.world.node_tree.nodes['Background'].inputs[0]
     if d['set'] == 'hall':   # she faces the door; the camera is where the door is
         put((0, -1.08, 0), 180); y = -1.08 + EY; cam = camera((.05, y + D_, zf + .01), (.0, y, zf), 46, (0, y, ez), 2.2); light('AREA', (.55, y + .5, ez + .28), 5.0, (1, .72, .45), .28, (0, y, zf)); light('AREA', (-.62, y + .35, ez - .05), 1.3, (.45, .62, 1), .4, (0, y, zf)); glow_ = phonelight((.03, y + .30, zf - .27), (0, y, ez - .02))
         if h: light('POINT', (0, -1.9, 2.24), 19, (1, .60, .30), .035); w.default_value = (.055, .034, .016, 1)
     elif d['set'] == 'door':
-        put((-.13, -.95, 0), 0); y = -.95 - EY; cam = camera((.03, y - D_, zf - .02), (.045, y, zf - .085), 46, (-.13, y, ez), 2.0); light('AREA', (-.68, y - .30, ez + .22), 4.6, (1, .70, .42), .28, (-.13, y, zf)); light('AREA', (.68, y - .1, ez + .05), 1.3, (.45, .62, 1), .3, (-.13, y, zf)); light('AREA', (.45, -.55, 1.75), 2.6, (1, .66, .36), .12, Lp); glow_ = phonelight((-.10, y - .30, zf - .27), (-.13, y, ez - .02))
+        put((-.13, -.95, 0), 0); y = -.95 - EY; cam = camera((.03, y - D_, zf - .02), (.015, y, zf - .085), 46, (-.13, y, ez), 2.0); light('AREA', (-.68, y - .30, ez + .22), 4.6, (1, .70, .42), .28, (-.13, y, zf)); light('AREA', (.68, y - .1, ez + .05), 1.3, (.45, .62, 1), .3, (-.13, y, zf)); light('AREA', (.45, -.55, 1.75), 2.6, (1, .66, .36), .12, Lp); glow_ = phonelight((-.10, y - .30, zf - .27), (-.13, y, ez - .02))
         if h: light('POINT', (0, -1.9, 2.24), 19, (1, .60, .30), .035); w.default_value = (.060, .032, .014, 1)
     else:
         put((-.02, -1.35, 0), 0); y = -1.35 - EY; cam = camera((.06, y - D_, zf + .0), (.02, y, zf), 56, (-.02, y, ez), 2.0); light('AREA', (-.75, y - .25, ez + .12), 6.0, (1, .62, .32), .3, (0, y, zf)); light('AREA', (.75, y + .25, ez + .3), 5.5, (.42, .60, 1), .4, (0, y, zf)); glow_ = phonelight((0, y - .30, zf - .27), (0, y, ez - .02)); light('AREA', (.05, y - D_ - .1, ez + .10), 3.2, (1, .86, .74), .45, (0, y, ez))   # soft light by the camera, so that her eyes read
@@ -88,7 +88,7 @@ def table():
 def photo():
     start(); H = Hall(DAD, dim=1.2); p = Vector((-.732, -1.25, 1.56)); camera(p + Vector((1.33, -.22, -.03)), p + Vector((0, 0, -.02)), 50, p + Vector((.03, 0, .05)), 2.4); light('AREA', (.45, -1.9, 2.1), 5, (1, .78, .52), .2, p); light('AREA', (.6, -.6, 1.5), 1.6, (.45, .6, 1), .4, p); setup(a.w, a.w * 16 // 9, a.n, .8, a.threads); still(f'{a.out}/photo.png')
 def hallway():
-    start(); H = Hall(DAD, feet=True, dim=1.0, leak=3.0); h = CAST['mia'](); place(h, (.33, -2.35, 0), 180); h.head(0, 2, 4); haze((1.48, 5.1, 2.7), (0, -2.55, 1.36), .045); camera((-.10, -4.45, 1.38), (.03, 0, 1.06), 36, (.1, -1.2, 1.2), 3.2); light('AREA', (-.2, -4.3, 2.5), 2.5, (.42, .58, 1), .5, (0, -1, .6)); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads); D.objects['mat'].hide_render = True
+    start(); H = Hall(DAD, feet=True, dim=1.0, leak=3.0); h = Actor('mia'); place(h, (.33, -2.35, 0), 180); h.head(0, 2, 4); haze((1.48, 5.1, 2.7), (0, -2.55, 1.36), .045); camera((-.10, -4.45, 1.38), (.03, 0, 1.06), 36, (.1, -1.2, 1.2), 3.2); light('AREA', (-.2, -4.3, 2.5), 2.5, (.42, .58, 1), .5, (0, -1, .6)); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads); D.objects['mat'].hide_render = True
     def strip(x0, x1): l = light('AREA', ((x0 + x1) / 2, -.004, .016), 5.5 * (x1 - x0), (1, .70, .38), .1, ((x0 + x1) / 2, -1, -.05)); l.data.shape = 'RECTANGLE'; l.data.size = x1 - x0; l.data.size_y = .012; q = card('gap', x1 - x0, .014, emit('gap', (1, .72, .40), 9)); q.location = ((x0 + x1) / 2, .012, .011); return [l, q]
     feet = strip(-.45, -.19) + strip(-.08, .06) + strip(.17, .45); full = strip(-.45, .45); [setattr(o, 'hide_render', True) for o in full]
     if a.layer != 'empty': still(f'{a.out}/hall_feet.png')
@@ -97,25 +97,25 @@ def hallway():
 def latch(close=False):
     start(); H = Hall(DAD, feet=False, dim=1.3, leak=.6); p = H.lockpos; light('AREA', (-.35, -.8, 1.75), 5.5, (1, .70, .42), .2, p); light('AREA', (.55, -.7, 1.0), 1.4, (.42, .6, 1), .3, p)
     if close: cam = camera(p + Vector((-.045, -.40, .035)), p + Vector((0, 0, .0)), 58, p + Vector((0, -.02, 0)), 3.5); setup(a.w, a.w * 16 // 9, a.n, .45, a.threads); return render(cam, lambda t: setattr(H.turn, 'rotation_euler', (0, key([(0, .55), (1.4, 1.2), (1.75, 1.25), (1.88, math.pi / 2)], t), 0)), 2.1, a.out)
-    h = CAST['mia'](); reach(h); bpy.context.view_layer.update(); tip = h.arm.matrix_world @ h.arm.pose.bones['finger2-3.R'].tail; want = p + Vector((.012, -.034, -.004)); off = want - tip; cam = camera(p + Vector((-.27, -.44, .13)), p + Vector((.035, 0, -.015)), 44, p + Vector((0, -.03, 0)), 3.0); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads)
+    h = Actor('mia'); reach(h); bpy.context.view_layer.update(); tip = h.arm.matrix_world @ h.bone('finger2-3.R').tail; want = p + Vector((.005, -.034, -.004)); off = want - tip; cam = camera(p + Vector((-.27, -.44, .13)), p + Vector((.035, 0, -.015)), 44, p + Vector((0, -.03, 0)), 3.0); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads)
     for o in D.objects:     # only her hand is seen: skip the rest
         if any(q in o.name for q in ('hair', 'eye', 'stud', 'legs')): o.hide_render = True
     def upd(t): k = key([(0.3, 0), (3.0, 1), (3.45, 1), (3.75, .72)], t); h.arm.location = off + Vector((.22, -.20, -.16)) * (1 - k) + Vector((0, -.05, 0)) * (1 - k) ** .3 + Vector((.0015 * wob(t * 4), .001 * wob(t * 5, 2), .0015 * wob(t * 4.4, 4)))
     render(cam, upd, 4.0, a.out)
 def reach(h):
     """Right arm forward, wrist level, fingers about to pinch the latch. She faces the door."""
-    h.arm.rotation_euler = (0, 0, math.pi); h.turn('upperarm01.R', 0, 0, 0); sh = h.J['upperarm01.R']; el = h.J['lowerarm01.R']; wr = h.J['wrist.R']; q = (el - sh).rotation_difference(Vector((.10, -.35, -.92))); 
-    def setq(b, q, parent): p = h.arm.pose.bones[b]; r = p.bone.matrix_local.to_quaternion(); p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = r.inverted() @ parent.inverted() @ q @ r
+    h.arm.rotation_euler = (0, 0, math.pi); h.pose('upperarm01.R', 0, 0, 0); sh = h.J['upperarm01.R']; el = h.J['lowerarm01.R']; wr = h.J['wrist.R']; q = (el - sh).rotation_difference(Vector((.10, -.35, -.92))); 
+    def setq(b, q, parent): p = h.bone(b); r = p.bone.matrix_local.to_quaternion(); p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = r.inverted() @ parent.inverted() @ q @ r
     I = Quaternion(); setq('upperarm01.R', q, I); q2 = (wr - el).rotation_difference(Vector((.62, -.72, .25))); setq('lowerarm01.R', q2, q); ps = {'finger2': (18, 26, 18), 'finger3': (30, 36, 24), 'finger4': (40, 44, 30), 'finger5': (46, 48, 34)}
     for f, an in ps.items():
-        for i, d in enumerate(an): b = h.arm.pose.bones[f'{f}-{i+1}.R']; b.rotation_mode = 'XYZ'; ax = curl_axis(h, f); r = b.bone.matrix_local.to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion(r.inverted() @ ax, math.radians(d))
-    for i, d in enumerate((12, 16, 14)): b = h.arm.pose.bones[f'finger1-{i+1}.R']; r = b.bone.matrix_local.to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion(r.inverted() @ thumb_axis(h), math.radians(d))
+        for i, d in enumerate(an): b = h.bone(f'{f}-{i+1}.R'); b.rotation_mode = 'XYZ'; ax = curl_axis(h, f); r = b.bone.matrix_local.to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion(r.inverted() @ ax, math.radians(d))
+    for i, d in enumerate((12, 16, 14)): b = h.bone(f'finger1-{i+1}.R'); r = b.bone.matrix_local.to_quaternion(); b.rotation_mode = 'QUATERNION'; b.rotation_quaternion = Quaternion(r.inverted() @ thumb_axis(h), math.radians(d))
 def palm(h, s='R'):
     J = h.J; a_, b, c = J['finger2-1.' + s], J['finger5-1.' + s], J['wrist.' + s]; n = (a_ - c).cross(b - c).normalized(); t = (J['finger1-3.' + s] - c); return n if n.dot(t) > 0 else -n     # points out of the palm
 def curl_axis(h, f, s='R'): J = h.J; d = (J[f + '-2.' + s] - J[f + '-1.' + s]).normalized(); return d.cross(palm(h, s)).normalized()
 def thumb_axis(h, s='R'): J = h.J; d = (J['finger1-3.' + s] - J['finger1-1.' + s]).normalized(); return d.cross((J['finger2-2.' + s] - J['finger1-3.' + s]).normalized()).normalized()
 def call():
-    start(); bg = a.layer == 'set'; h = CAST['leo'](); ez = h.J['eye.L'].z
+    start(); bg = a.layer == 'set'; h = Actor('leo'); ez = h.J['eye.L'].z
     if bg: start(); h = None
     w = D.worlds['w'] if 'w' in D.worlds else bpy.context.scene.world; w.node_tree.nodes['Background'].inputs[0].default_value = (.32, .36, .42, 1); r = rnd(4); fl = simple('terr', (.42, .40, .37), .12); box('fl', (30, 40, .1), (0, 14, -.05), fl, 0); wh = emit('panel', (1, .97, .92), 7); ce = simple('clg', (.55, .56, .57), .8); box('ce', (30, 40, .1), (0, 14, 4.6), ce, 0); [box('pn', (2.2, .28, .04), (x, y, 4.52), wh, 0) for x in (-6, -2, 2, 6) for y in range(1, 26, 3)]
     col = simple('col', (.62, .63, .64), .35); [box('col', (.5, .5, 4.6), (x, y, 2.3), col, .05) for x in (-4.2, 4.2) for y in (5, 11, 17)]; box('gw', (30, .1, 4.6), (0, 24, 2.3), emit('sky', (.10, .16, .30), 1.2), 0); [box('mul', (.12, .2, 4.6), (x, 23.8, 2.3), col, 0) for x in range(-14, 15, 2)]; bd = simple('bd', (.012, .014, .018), .4); box('bdg', (3.0, .12, 1.1), (-1.55, 7.5, 2.85), bd, .02); yl = emit('yl', (1, .62, .05), 6); wt = emit('wt', (.8, .9, 1), 3.2); [box('tx', (.9 + r.random() * .5, .02, .07), (-2.3, 7.42, 3.12 - i * .15), yl if i == 0 else wt, 0) for i in range(6)]; [box('tx', (.45, .02, .07), (-.55, 7.42, 3.12 - i * .15), emit(f'st{i}', (.2, 1, .4) if i % 2 else (1, .3, .1), 3.5), 0) for i in range(1, 6)]
@@ -133,10 +133,10 @@ def call():
     render(cam, upd, 4.8, a.out)
 def inhand():
     """Mia's hand holding the phone. Passes: chat glow, call glow and dark glass, so the messages can be laid on the screen."""
-    start(); h = CAST['mia'](); h.turn('upperarm01.L', 0, 0, 0); s = 'L'; J = h.J; W_ = J['wrist.L']; n = palm(h, s); fd = (J['finger3-1.L'] - W_).normalized(); sd = fd.cross(n).normalized()   # sd points to the viewer's right when looking into the palm
+    start(); h = Actor('mia'); h.pose('upperarm01.L', 0, 0, 0); s = 'L'; J = h.J; W_ = J['wrist.L']; n = palm(h, s); fd = (J['finger3-1.L'] - W_).normalized(); sd = fd.cross(n).normalized()   # sd points to the viewer's right when looking into the palm
     th = (J['finger1-3.L'] - W_); sd = sd if th.dot(sd) < 0 else -sd   # away from the thumb
     up = (fd * math.cos(1.08) - sd * math.sin(1.08)).normalized(); up = (up - n * up.dot(n)).normalized(); X = (-n).cross(up).normalized(); M = Matrix((X, -n, up)).transposed(); pc = (J['finger3-1.L'] + J['finger4-1.L'] + J['finger2-1.L']) / 3 + n * .0225 - fd * .004 + sd * -.011
-    def bend(b, ax, d): p = h.arm.pose.bones[b]; r = p.bone.matrix_local.to_quaternion(); p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = Quaternion(r.inverted() @ ax, math.radians(d))
+    def bend(b, ax, d): p = h.bone(b); r = p.bone.matrix_local.to_quaternion(); p.rotation_mode = 'QUATERNION'; p.rotation_quaternion = Quaternion(r.inverted() @ ax, math.radians(d))
     for f, an in {'finger2': (-24, 6, 6), 'finger3': (4, 52, 36), 'finger4': (6, 52, 36), 'finger5': (12, 44, 30)}.items():
         ax = (curl_axis(h, f, s) * .8 - up * .0 + 0 * n); side = fd.cross(sd).normalized(); 
         for i, d in enumerate(an): bend(f'{f}-{i+1}.L', ax, d)
