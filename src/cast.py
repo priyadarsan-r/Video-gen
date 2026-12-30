@@ -1,64 +1,7 @@
 """The three characters."""
 from human import *
 
-def pulled_back(h, n=34000, k=22, seed=5):
-    """Centre-parted hair combed back to the nape, then a plait down the back."""
-    rng = np.random.default_rng(seed); co = TO(h.v[:13380]); zc = h.J['head'].z
-    F = [f for f in h.F if co[f, 2].mean() > zc - .10]; bvh = BVHTree.FromPolygons([Vector(x) for x in co], F); C = Vector((0, h.J['head'].y - .012, h.J['eye.L'].z + .012))
-    nape = Vector((0, h.J['neck03'].y + .075, h.J['neck03'].z + .012)); 
-    R, _ = h.roots(n, .02, .27, fill=.45); S = np.empty((n, k, 3), 'f4'); dn = np.array(nape - C); rn = np.linalg.norm(dn); dn /= rn
-    layer = rng.random(n) ** .7; clump = lambda p, s: mnoise.noise(Vector(p) * s)
-    d0 = R - np.array(C); d0 /= np.linalg.norm(d0, axis=1, keepdims=True); side = np.where(np.abs(R[:, 0]) < .0015, rng.choice([-1, 1], n), np.sign(R[:, 0]))
-    front = np.clip((-d0[:, 1] + .35) / 1.2, 0, 1) * np.clip(d0[:, 2] + .3, 0, 1)
-    mid = d0 * .55 + dn * .55 + np.c_[side * (.05 + 1.15 * front), .15 * np.ones(n), .12 - .25 * front]; mid /= np.linalg.norm(mid, axis=1, keepdims=True)
-    T = np.linspace(0, 1, k) ** 1.15; D = (1 - T)[None, :, None] ** 2 * d0[:, None] + 2 * ((1 - T) * T)[None, :, None] * mid[:, None] * 1.1 + (T ** 2)[None, :, None] * dn; D /= np.linalg.norm(D, axis=2, keepdims=True)
-    for i in range(n):
-        wv = clump(R[i], 55); r = np.empty(k)
-        for j in range(k):
-            d = Vector(D[i, j]); hit = bvh.ray_cast(C + d * .4, -d, .45); r[j] = (.4 - hit[3]) if hit[0] else rn
-        r[1:-1] = (r[:-2] + r[1:-1] * 2 + r[2:]) / 4
-        e = np.minimum(T * 7, 1); r += e * (.0025 + .0085 * layer[i] + .0022 * wv) + .0012 * np.sin(T * 9 + wv * 6) * e
-        S[i] = np.array(C) + D[i] * r[:, None]
-    gather = np.array(nape) + np.array([0, .012, 0]); a = rng.random(n) * 6.283; rr_ = np.sqrt(rng.random(n)) * .019; off = np.c_[np.cos(a) * rr_, np.sin(a) * rr_ * .8, np.zeros(n)]
-    q = np.clip((T - .72) / .28, 0, 1) ** 2 * (3 - 2 * np.clip((T - .72) / .28, 0, 1)); S = S * (1 - q)[None, :, None] + (gather + off)[:, None] * q[None, :, None]
-    m = hair_mat(h.name + 'hair'); o = curves(h.name + '_hair', S, m, .00006, .00005); h.follow(o)
-    # plait
-    full = BVHTree.FromPolygons([Vector(x) for x in co], h.F); zz = np.linspace(gather[2], gather[2] - .46, 90); yy = []
-    for z in zz: hit = full.ray_cast(Vector((0, .6, z)), Vector((0, -1, 0))); yy.append((hit[0].y if hit[0] else .05) + .026)
-    yy = np.array(yy); yy[0] = gather[1]; 
-    for _ in range(14): yy[1:-1] = (yy[:-2] + yy[1:-1] * 2 + yy[2:]) / 4
-    nb = 7000; B = np.empty((nb, 90, 3), 'f4'); L = np.linspace(0, 1, 90); ph = L * 2 * math.pi * 6.2; taper = 1 - .45 * L
-    for i in range(nb):
-        s = i % 3; f = ph + s * 2.0944; a, r = rng.random() * 6.283, np.sqrt(rng.random()) * .0098
-        tw = a + L * 5; x = .0135 * np.sin(f) * taper; y = .0085 * np.sin(2 * f) * taper; fr = .0011 * mnoise.noise(Vector((i, 0, 0)) * 1.7) 
-        B[i] = np.c_[x + np.cos(tw) * r * taper + fr, yy + y + np.sin(tw) * r * taper, zz + .004 * np.sin(tw)]
-    o2 = curves(h.name + '_plait', B, m, .00006, .00005); h.follow(o2)
-    # loose hairs around the hairline
-    nf = 700; R2, N2 = h.roots(nf, lo=.0, hi=.20, where=lambda q: (q[:, 1] < C.y + .03) & (q[:, 2] > C.z + .0)); tt = np.linspace(0, 1, 10); sd = np.sign(R2[:, 0]) + (R2[:, 0] == 0); ln = rng.uniform(.012, .05, nf)
-    dr = N2 * .45 + np.c_[sd * .7, .55 * np.ones(nf), -.35 + rng.normal(0, .4, nf)]; dr /= np.linalg.norm(dr, axis=1, keepdims=True); bend = rng.normal(0, .35, (nf, 3)) - np.array([0, 0, .4])
-    o3 = curves(h.name + '_loose', R2[:, None] + (dr[:, None] * tt[None, :, None] + bend[:, None] * tt[None, :, None] ** 2 * .6) * ln[:, None, None], m, .00004, .00001); h.follow(o3)
-    return S
 
-def cropped(h, n=46000, length=.03, sides=.013, mat=None, seed=3, up=.42):
-    """Short men's hair: longer on top, brushed to one side."""
-    rng = np.random.default_rng(seed); R, Nn = h.roots(n, .02, .2); z0 = h.J['eye.L'].z; top = np.clip((R[:, 2] - z0 - .035) / .06, 0, 1); L = (sides + (length - sides) * top) * rng.uniform(.7, 1.1, n); t = np.linspace(0, 1, 9)
-    sw = np.array([mnoise.noise_vector(Vector(r) * 28) for r in R]); d = Nn * up + np.c_[.42 * top, .75 - .25 * top, -.75 * (1 - top)] + sw * .32; d /= np.linalg.norm(d, axis=1, keepdims=True)
-    b = np.c_[.2 * top, .35 * np.ones(n), -.75 * np.ones(n)] + sw * .3
-    P = R[:, None] + (Nn[:, None] * .45 * np.sqrt(t)[None, :, None] * .35 + d[:, None] * t[None, :, None] + b[:, None] * t[None, :, None] ** 2 * .45) * L[:, None, None]; o = curves(h.name + '_hair', P, mat or hair_mat(h.name + 'hair'), .00007, .00004); h.follow(o)
-
-def beard(h, n, length, mat, moustache_only=False, seed=9, dens=1):
-    """Stubble or a moustache, bound to the face so that it moves with the mouth (used on heads that barely talk)."""
-    rng = np.random.default_rng(seed); co = TO(h.v[:13380]); me = h.body.data; no = np.empty(len(me.vertices) * 3, 'f4'); me.vertices.foreach_get('normal', no); no = no.reshape(-1, 3); J = h.J; mz = (J['oris05'].z + J['oris01'].z) / 2; fy = J['oris01'].y; nz = J['levator06.L'].z if 'levator06.L' in J else mz + .03
-    tri = np.array([t for f in h.F for t in ((f[0], f[1], f[2]), (f[0], f[2], f[3]))]); c = co[tri].mean(1); tri = tri[(c[:, 2] < mz + .035) & (c[:, 2] > mz - .10) & (c[:, 1] < h.J['head'].y + .01)]; P = co[tri]; ar = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1); i = rng.choice(len(tri), n * 6, p=ar / ar.sum()); a = rng.random((n * 6, 2)); a = np.where(a.sum(1, keepdims=True) > 1, 1 - a, a); bc = np.c_[1 - a.sum(1), a]; q = (P[i] * bc[..., None]).sum(1); nn = (no[tri[i]] * bc[..., None]).sum(1)
-    return q, nn, mz
-    # keep the beard line: cheeks fade out, lips stay clear
-def grow(h, n, length, r=.00005, mat=None, moustache_only=False, seed=9):
-    q, nn, mz = beard(h, n, length, mat, seed=seed); rng = np.random.default_rng(seed); J = h.J; ly = J['oris01'].y; w = abs(J['oris03.L'].x) if 'oris03.L' in J else .025
-    x, z = np.abs(q[:, 0]), q[:, 2]; lip = (x < .030) & (np.abs(z - mz) < .0105); up = (z > mz) & ~lip & (x < .036) & (z < mz + .022); lo = (z <= mz + .004) & ~lip & (z > mz - .072); cheek = (x > .042) & (z < mz + .028 - np.clip(.075 - x, 0, 1) * .5)
-    ok = up if moustache_only else (up | lo | cheek); ok &= rng.random(len(q)) < (.95 if moustache_only else .8); q, nn = q[ok][:n], nn[ok][:n]; k = len(q); t = np.linspace(0, 1, 5); d = nn * .55 + np.c_[np.sign(q[:, 0]) * .25, -.1 * np.ones(k), -.8 * np.ones(k)] + rng.normal(0, .22, (k, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True)
-    o = curves(h.name + '_beard', q[:, None] + d[:, None] * t[None, :, None] * (length * rng.uniform(.5, 1.1, k))[:, None, None], mat or hair_mat('beard'), r, r * .5); h.follow(o, 'head'); return o
-def grey_hair():
-    m = hair_mat('greyhair', .1, 0, .35, .3); h = next(n for n in m.node_tree.nodes if n.type == 'BSDF_HAIR_PRINCIPLED'); h.parametrization = 'COLOR'; h.inputs['Color'].default_value = (.42, .41, .40, 1); return m
 
 # ---------- clothes and jewellery ----------
 def fabric(name, col, rough=.85, weave=900, sheen=.4, col2=None, motif=0):
@@ -71,8 +14,8 @@ def fabric(name, col, rough=.85, weave=900, sheen=.4, col2=None, motif=0):
     L.new(src, p.inputs['Base Color']); p.inputs['Roughness'].default_value = rough; p.inputs['Sheen Weight'].default_value = sheen; return m
 def metal(name, col=(.83, .56, .22), rough=.22):
     m, t, _, L, p = nodes(name); n = N(t, 'ShaderNodeTexNoise', {'Vector': N(t, 'ShaderNodeTexCoord').outputs['Object'], 'Scale': 300}); r = N(t, 'ShaderNodeMapRange', {'Value': n.outputs[0], 'To Min': rough * .6, 'To Max': rough * 1.7}); L.new(r.outputs[0], p.inputs['Roughness']); p.inputs['Base Color'].default_value = (*col, 1); p.inputs['Metallic'].default_value = 1; return m
-def garment(h, mat, front=.035, back=.035, sleeve=.5, off=.007, hem=.80, trim=None, skirt=0):
-    """Tailor a kurta or shirt from the body: cut clean necklines and sleeves, relax the cloth, keep it off the skin."""
+def garment(h, mat, front=.035, back=.035, sleeve=.5, off=.007, hem=.80, trim=None, skirt=0, roll=1.0):
+    """Tailor a sweater or shirt from the body: cut clean necklines and sleeves, relax the cloth, keep it off the skin."""
     import bmesh
     J = h.J; co = TO(h.v[:13380]); bm = bmesh.new(); idx = bm.verts.layers.int.new('i'); vs = [bm.verts.new(c) for c in co]
     for i, v in enumerate(vs): v[idx] = i
@@ -104,18 +47,18 @@ def garment(h, mat, front=.035, back=.035, sleeve=.5, off=.007, hem=.80, trim=No
     ax = abs(J['upperarm01.L'].x); zt = J['upperarm01.L'].z; tor = [v for v in bm.verts if abs(v.co.x) < ax * .98 and v.co.z < zt + .10]; zs = np.linspace(hem - .02, zt + .10, 60); cy = J['spine03'].y if 'spine03' in J else 0.0
     def prof(sign):
         e = np.array([max([sign * (v.co.y - cy) for v in tor if abs(v.co.z - z) < .02 and abs(v.co.x) < .13] or [.08]) for z in zs]); 
-        for i in range(len(zs) - 2, -1, -1): e[i] = max(e[i], e[i + 1] - .0016)
-        for _ in range(12): e[1:-1] = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
+        for i in range(len(zs) - 2, -1, -1): e[i] = max(e[i], e[i + 1] - .0004)
+        for _ in range(60): e[1:-1] = (e[:-2] + 2 * e[1:-1] + e[2:]) / 4
         return e
     ef, eb = prof(-1), prof(1); wd = np.array([max([abs(v.co.x) for v in tor if abs(v.co.z - z) < .02] or [.15]) for z in zs]); 
-    for i in range(len(zs) - 2, -1, -1): wd[i] = max(wd[i], wd[i + 1] - .010) if zs[i] < zt - .12 else wd[i]
+    for i in range(len(zs) - 2, -1, -1): wd[i] = max(wd[i], wd[i + 1] - .002) if zs[i] < zt - .12 else wd[i]
     for v in tor:
         z = v.co.z; k = min(max((zt - .005 - z) / .075, 0), 1); k = k * k * (3 - 2 * k); s = -1 if v.co.y < cy else 1; e = np.interp(z, zs, ef if s < 0 else eb); w = np.interp(z, zs, wd) + .012; u = min(abs(v.co.x) / w, 1); y = cy + s * (e + .008) * (1 - u ** 3.2) ** (1 / 2.4) if u < 1 else v.co.y
-        if s * (y - v.co.y) > 0: v.co.y += (y - v.co.y) * k
-    for it in range(6):
+        if u < 1: v.co.y += (y - v.co.y) * k     # a thick knit hangs straight: the sheet replaces the body's own shape
+    for it in range(14):
         new = {v: v.co.lerp(sum([e.other_vert(v).co for e in v.link_edges], Vector()) / len(v.link_edges), .5) for v in tor if not v.is_boundary}
         for v, c in new.items(): v.co = c
-    if skirt:   # let the kurta fall straight from the hip
+    if skirt:   # let a long top fall straight from the hip
         ed = [e for e in bm.edges if e.is_boundary and all(v.co.z < hem + .02 for v in e.verts)]
         for k in range(8):
             r = bmesh.ops.extrude_edge_only(bm, edges=ed); nv = [q for q in r['geom'] if isinstance(q, bmesh.types.BMVert)]; ed = [q for q in r['geom'] if isinstance(q, bmesh.types.BMEdge)]
@@ -130,7 +73,8 @@ def garment(h, mat, front=.035, back=.035, sleeve=.5, off=.007, hem=.80, trim=No
     B = [me.vertices[i].co for k, c in bnd.items() if c == 1 for i in k]; ke = KDTree(len(B)); [ke.insert(c, i) for i, c in enumerate(B)]; ke.balance(); cl = BVHTree.FromPolygons([v.co for v in me.vertices], [tuple(p.vertices) for p in me.polygons]); g = h.body.vertex_groups.new(name='covered')
     for i, c in enumerate(co):
         c = Vector(c); q = cl.find_nearest(c)
-        if (q[3] < .035 and ke.find(c)[2] > .028 and (c - pb).dot(no) < -.022) or c.z < hem - .0 and abs(c.x) < .24: g.add([i], 1, 'REPLACE')
+        e_ = ke.find(c)[2]
+        if (q[3] < .035 and e_ > .028 and q[3] < e_ * .75 and (c - pb).dot(no) < -.022) or .13 < c.z < hem and abs(c.x) < .24: g.add([i], 1, 'REPLACE')
     mk = h.body.modifiers.new('mask', 'MASK'); mk.vertex_group = 'covered'; mk.invert_vertex_group = True; h.body.modifiers.move(len(h.body.modifiers) - 1, 0)
     if trim:   # piping along every opening
         E = [k for k, c in bnd.items() if c == 1]; adj = {}
@@ -146,66 +90,83 @@ def garment(h, mat, front=.035, back=.035, sleeve=.5, off=.007, hem=.80, trim=No
         V_ = []
         for i, p_ in enumerate(P):
             tg = (P[(i + 1) % n] - P[i - 1]).normalized(); up = no; sd = tg.cross(up).normalized()
-            for j in range(ring): a = j / ring * 6.283; V_.append(p_ + up * (math.cos(a) * .0055 - .002) + sd * math.sin(a) * .0032)
+            for j in range(ring): a = j / ring * 6.283; V_.append(p_ + up * (math.cos(a) * .0055 * roll - .002) + sd * math.sin(a) * .0032 * roll)
         fs = [(i * ring + j, i * ring + (j + 1) % ring, ((i + 1) % n) * ring + (j + 1) % ring, ((i + 1) % n) * ring + j) for i in range(n) for j in range(ring)]; tr = mesh(h.name + '_trim', np.array(V_), fs, mat=trim); near = [[q[1] for q in kd.find_n(v, 4)] for v in V_]; h.bind(tr, np.array(near), np.full((len(near), 4), .25)); h.sub(tr, 0, 1)
     return ob
-def dupatta(h, mat, border):
-    """Pleated shawl across the chest, over both shoulders and down the back."""
-    J = h.J; cl = bpy.data.objects[h.name + '_cloth']; co = TO(h.v[:13380]); V0 = [v.co.copy() for v in cl.data.vertices] + [Vector(c) for c in co]; F0 = [tuple(p.vertices) for p in cl.data.polygons]; n0 = len(cl.data.vertices); F0 += [tuple(i + n0 for i in f) for f in h.F]; bv = BVHTree.FromPolygons(V0, F0); sz = J['upperarm01.L'].z; ny = J['neck01'].y
-    nu, nv = 150, 72; P = np.zeros((nv + 1, nu + 1, 3))
-    for j in range(nv + 1):
-        v = j / nv; xs = .088 + .070 * v; drop = .075 + .185 * v
-        for i in range(nu + 1):
-            u = i / nu * 2 - 1; a = abs(u); s = math.copysign(1, u)
-            if a < .56:   # hanging across the front
-                k = a / .56; x = s * min(xs, .138) * (math.sin(k * 1.5708) ** .92); z = sz + .055 - .02 * v - drop * (1 - k ** 2.3); q = bv.ray_cast(Vector((x, -.7, z)), Vector((0, 1, 0))); p = q[0] if q[0] else Vector((x, ny, z)); nn = Vector((0, -1, .25)).normalized()
-            elif a < .68:   # over the shoulder
-                k = (a - .56) / .12; yy = P[j, i - 1 if u > 0 else i][1]; q = bv.ray_cast(Vector((s * (xs + .004), (ny - .055) + .13 * k, sz + .4)), Vector((0, 0, -1))); p = q[0] if q[0] else Vector((s * xs, ny, sz)); nn = Vector((0, 0, 1))
-            else:   # down the back
-                k = (a - .68) / .32; x = s * (xs + .004 - .01 * k); z = sz + .035 - .02 * v - .50 * k; q = bv.ray_cast(Vector((x, .7, z)), Vector((0, -1, 0))); p = q[0] if q[0] else Vector((x, ny + .1, z)); nn = Vector((0, 1, .1)).normalized()
-            pl = math.sin(v * 41 + 1.3 * math.sin(u * 3 + 1)) * .5 + math.sin(v * 23 + u * 2.2) * .5; P[j, i] = p + nn * (.0105 + .0062 * pl + .006 * v * min(a / .56, 1) ** 4 * (a < .6) + .0015 * mnoise.noise(Vector((u * 5, v * 6, 2))))
-    for _ in range(10): P[:, 1:-1] = (P[:, :-2] + 2 * P[:, 1:-1] + P[:, 2:]) / 4
-    F = [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)]; V = P.reshape(-1, 3); ob = mesh(h.name + '_dupatta', V, F, mat=mat); ob.data.materials.append(border); ob.data.polygons.foreach_set('material_index', [1 if (j < 4 or j >= nv - 6) and (j not in (nv - 5,)) else 0 for j in range(nv) for i in range(nu)])
-    from mathutils.kdtree import KDTree
-    kd = KDTree(len(co)); [kd.insert(Vector(c), i) for i, c in enumerate(co)]; kd.balance(); near = [[q[1] for q in kd.find_n(p, 8)] for p in V]; h.bind(ob, np.array(near), np.full((len(V), 8), .125)); so = ob.modifiers.new('t', 'SOLIDIFY'); so.thickness = .0008; h.sub(ob, 0, 1); return ob
+def trousers(h, mat, top=.98, off=.009):
+    """Plain straight trousers from the body's own legs."""
+    co = TO(h.v[:13380]); ank = h.J['foot.L'].z + .035 if 'foot.L' in h.J else .10; fs = [f for f in h.F if ank < co[f, 2].mean() < top and np.abs(co[f, 0]).max() < .26]; ids = sorted({i for f in fs for i in f}); mp = {i: k for k, i in enumerate(ids)}; V = co[ids]; nb = [set() for _ in ids]
+    for f in fs:
+        for a, b in zip(f, [*f[1:], f[0]]): nb[mp[a]].add(mp[b]); nb[mp[b]].add(mp[a])
+    o = mesh(h.name + '_legs', V, [tuple(mp[i] for i in f) for f in fs], mat=mat); N_ = np.array([v.normal for v in o.data.vertices]); V = V + N_ * off
+    for _ in range(8): V = V * .5 + .5 * np.array([V[list(q)].mean(0) for q in nb])
+    o.data.vertices.foreach_set('co', (V + N_ * .004).astype('f4').ravel()); h.bind(o, np.array(ids)[:, None], np.ones((len(ids), 1))); h.sub(o, 1, 1); return o
 def lathe(name, prof, mat, n=28):
     v = [(r * math.cos(a), r * math.sin(a), z) for r, z in prof for a in [i / n * 2 * math.pi for i in range(n)]]; f = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(len(prof) - 1) for j in range(n)]; return mesh(name, np.array(v), f, mat=mat)
 def ball(name, r, mat, seg=20): return lathe(name, [(max(r * math.sin(a), 1e-6), -r * math.cos(a)) for a in np.linspace(0, math.pi, 12)], mat, seg)
-def jewellery(h):
-    J = h.J; co = TO(h.v[:13380]); gold = metal('gold'); pearl = nodes('pearl')[0]; pearl.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.85, .8, .72, 1); pearl.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .18
-    bvh = BVHTree.FromPolygons([Vector(c) for c in co], h.F); ear = np.abs(target(f'{A}/targets/ears/l-ear-lobe-incr.target.gz', len(h.v))[:13380]).sum(1) if os.path.exists(f'{A}/targets/ears/l-ear-lobe-incr.target.gz') else None; e = J['eye.L'].z
-    ez = [i for i in range(13380) if co[i, 0] > .062 and e - .075 < co[i, 2] < e + .02 and J['head'].y - .03 < co[i, 1] < J['head'].y + .06]; lob = co[min((i for i in ez if co[i, 0] > np.percentile(co[ez, 0], 55)), key=lambda i: co[i, 2])]
-    for s in (1, -1):
-        b = Vector((lob[0] * s, lob[1] - .002, lob[2] + .004)); parts = [(ball('stud', .0032, gold), (.0005 * s, -.004, .001)), (lathe('jhumka', [(.0008, 0), (.0022, -.001), (.003, -.004), (.0062, -.0075), (.0088, -.0125), (.0095, -.0155), (.0088, -.0155), (.0055, -.009), (.001, -.005)], gold), (.001 * s, -.002, -.007)), (lathe('hook', [(.0005, 0), (.0005, -.008)], gold, 8), (.001 * s, -.002, .0005))]
-        parts += [(ball('pearl', .0014, pearl, 10), (.001 * s + .0088 * math.cos(a), -.002 + .0088 * math.sin(a), -.0245)) for a in np.linspace(0, 6.283, 13)[:-1]]
-        for o, d in parts: o.location = b + Vector(d); bpy.context.view_layer.update(); mw = o.matrix_world.copy(); h.follow(o); o.matrix_basis = mw
-    red = nodes('bindi')[0]; red.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.28, .008, .02, 1); red.node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value = .5
-    for (x, z, o) in ((0, e + .0205, lathe('bindi', [(.00001, .0007), (.0028, .0006), (.0035, 0)], red)), (.0132, J['levator06.L'].z if 'levator06.L' in J else e - .035, ball('nosepin', .0011, gold))):
-        q = bvh.ray_cast(Vector((x, -.5, z)), Vector((0, 1, 0))); o.rotation_euler = q[1].to_track_quat('Z', 'Y').to_euler(); o.location = q[0] + q[1] * .0002; bpy.context.view_layer.update(); mw = o.matrix_world.copy(); h.follow(o); o.matrix_basis = mw
-    # fine chain on the skin, hanging in a soft V
-    P = []; n = 90; cz = J['neck01'].z
-    for i in range(n + 1): u = i / n * 2 - 1; a = u * math.pi * .62; x, y = math.sin(a), -math.cos(a); z = cz + .012 - .085 * (1 - abs(u)) ** .8; q = bvh.ray_cast(Vector((x * .5, J['neck01'].y + y * .5, z)), Vector((-x, -y, 0))); P.append(q[0] + q[1] * .0012 if q[0] else Vector((0, 0, z)))
-    for _ in range(3): P[1:-1] = [(P[i - 1] + P[i] * 2 + P[i + 1]) / 4 for i in range(1, n)]
-    cu = bpy.data.curves.new('chain', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = .0007; sp = cu.splines.new('POLY'); sp.points.add(n); [setattr(sp.points[i], 'co', (*p, 1)) for i, p in enumerate(P)]; o = bpy.data.objects.new('chain', cu); bpy.context.collection.objects.link(o); cu.materials.append(gold); h.follow(o, 'spine01')
 def arms_down(h, l=38, r=38, frame=None):
     h.turn('upperarm01.L', 0, l, 0, frame); h.turn('upperarm01.R', 0, -r, 0, frame)
-def gajra(h):
-    """String of jasmine where the plait begins."""
-    rng = np.random.default_rng(2); m, t, _, L, p = nodes('jasmine'); p.inputs['Base Color'].default_value = (.82, .78, .66, 1); p.inputs['Roughness'].default_value = .6; p.inputs['Subsurface Weight'].default_value = .3; p.inputs['Subsurface Scale'].default_value = .004
-    c = Vector((0, h.J['neck03'].y + .087, h.J['neck03'].z + .010)); base_ = lathe('bud', [(.0004, -.006), (.0016, -.004), (.0021, 0), (.0032, .0035), (.0022, .0058), (.0002, .007)], m, 9); base_.hide_render = True
-    for i in range(120): a = i / 120 * 6.283 * 3; o = bpy.data.objects.new('bud', base_.data); bpy.context.collection.objects.link(o); d = Vector((math.cos(a), math.sin(a) * .8, .25 * math.sin(a * 5) + rng.normal(0, .3))); o.location = c + Vector((math.cos(a) * .023, math.sin(a) * .019, (i / 120 - .5) * .016)); o.rotation_euler = (d + Vector(rng.normal(0, .3, 3))).to_track_quat('Z', 'Y').to_euler(); bpy.context.view_layer.update(); mw = o.matrix_world.copy(); h.follow(o); o.matrix_basis = mw
 
-def meera():
-    h = Human('meera', dict(gender='female', race={'caucasian': .62, 'asian': .16, 'african': .22}, seed=4, brow='eyebrow008', lash='eyelashes02', eye='brown',
-        skin={'young_caucasian_female': .72, 'young_african_female': .28}, tint=(.94, .84, .73), gamma=1.05, rough=.52,
-        detail={'eyes/*-eye-scale-incr': .35, 'head/head-oval': .5, 'nose/nose-scale-horiz-decr': .25, 'mouth/mouth-upperlip-volume-incr': .25, 'mouth/mouth-lowerlip-volume-incr': .25, 'nose/nose-hump-incr': .1, 'chin/chin-width-decr': .2}))
-    pulled_back(h); gajra(h); jewellery(h); garment(h, fabric('kurta', (.19, .018, .045), weave=700), front=.062, back=.03, sleeve=.62, trim=metal('zari', (.75, .47, .15), .42), skirt=.42); dupatta(h, fabric('dup', (.50, .30, .075), .7, 900, .5), fabric('dupb', (.20, .03, .05), .6, 900, .4)); arms_down(h); return h
-def arjun():
-    h = Human('arjun', dict(gender='male', race={'caucasian': .66, 'asian': .1, 'african': .24}, seed=6, brow='eyebrow012', lash='eyelashes01', eye='darkbrown',
-        skin={'young_caucasian_male2': .68, 'young_african_male': .32}, tint=(.96, .9, .84), gamma=1.0, rough=.55, detail={'head/head-square': .25, 'chin/chin-width-incr': .2}))
-    cropped(h); grow(h, 5200, .0035); garment(h, fabric('shirt', (.045, .07, .10), motif=0), front=.022, back=.028, sleeve=.46, trim=fabric('rib', (.03, .05, .075))); arms_down(h); return h
-def appa():
-    h = Human('appa', dict(gender='male', age={'young': .35, 'old': .65}, race={'caucasian': .7, 'asian': .08, 'african': .22}, seed=8, brow='eyebrow009', lash='eyelashes01', eye='darkbrown', browtint=(.8, .78, .76),
-        skin={'old_caucasian_male': .68, 'old_african_male': .32}, tint=(.97, .9, .84), gamma=1.0, rough=.56, weight={'averageweight': .7, 'maxweight': .3}))
-    cropped(h, 34000, .032, .014, grey_hair()); grow(h, 3600, .011, .00006, grey_hair(), True); garment(h, fabric('white', (.72, .70, .64)), front=.012, back=.034, sleeve=.5, trim=fabric('rib2', (.66, .64, .58))); arms_down(h); return h
-CAST = dict(meera=meera, arjun=arjun, appa=appa)
+def shiny_hair(name, col, rough=.34):
+    """Smooth coloured strands with one soft highlight; far quicker to draw than physical hair."""
+    m, t, _, L, p = nodes(name); r = N(t, 'ShaderNodeObjectInfo'); h = N(t, 'ShaderNodeHairInfo'); v = N(t, 'ShaderNodeMapRange', {'Value': h.outputs['Random'], 'To Min': .65, 'To Max': 1.45}); c = N(t, 'ShaderNodeHueSaturation', {'Color': (*col, 1), 'Value': v.outputs[0]}); L.new(c.outputs[0], p.inputs['Base Color']); p.inputs['Roughness'].default_value = rough; p.inputs['Specular IOR Level'].default_value = .55; return m
+def long_waves(h, mat, col, n=15000, guides=260, k=30, seed=3, drop=.19):
+    """Loose wavy hair: side parted, swept off the face, falling over the shoulders in soft locks."""
+    rng = np.random.default_rng(seed); co = TO(h.v[:13380]); J = h.J; hs = h.hs; zc = J['head'].z; bvh = BVHTree.FromPolygons([Vector(x) for x in co], [f for f in h.F if co[f, 2].mean() > J['neck01'].z - .02]); body = BVHTree.FromPolygons([Vector(x) for x in co], h.F)
+    C = np.array([0, J['head'].y - .012 * hs, J['eye.L'].z + .010 * hs]); R, Nn = h.roots(n, .02, .22, fill=.5); h.scalp(R, col); G = R[rng.choice(n, guides, replace=False)]; part = .022 * hs; T = np.linspace(0, 1, k); S = np.empty((guides, k, 3))
+    for i, r in enumerate(G):
+        d0 = r - C; r0 = np.linalg.norm(d0); d0 /= r0; s = 1 if r[0] > part else -1; front = np.clip((-d0[1] + .25) / 1.0, 0, 1); lay = rng.random()
+        end = np.array([s * (.80 * front + .75 * (1 - front) * rng.random()), .30 + .50 * (1 - front) + .20 * rng.random(), -.42]); end /= np.linalg.norm(end); mid = d0 + end * .6 + np.array([s * .25 * front, .12, .55 * front]); mid /= np.linalg.norm(mid); P = []; nk = 13
+        for j in range(nk):
+            u = j / (nk - 1); d = (1 - u) ** 2 * d0 + 2 * u * (1 - u) * mid + u * u * end; d /= np.linalg.norm(d); q = bvh.ray_cast(Vector(C + d * .5), Vector(-d), .6); rad = (.5 - q[3]) if q[0] else r0; P.append((d, rad))
+        rad = np.array([q[1] for q in P]); 
+        for _ in range(4): rad[1:-1] = (rad[:-2] + 2 * rad[1:-1] + rad[2:]) / 4
+        lift = np.minimum(np.arange(nk) / 3, 1) * (.009 + .020 * lay) * hs; pts = [C + q[0] * (a + b) for q, a, b in zip(P, rad, lift)]; p = pts[-1].copy(); L = drop * rng.uniform(.75, 1.1); sd_ = abs(p[0]) / (math.hypot(p[0], p[1] - J['neck01'].y) + 1e-6); L = min(L, max(.03, p[2] - J['upperarm01.L'].z - .078)) if sd_ > .62 else L; m = k - nk; ph = rng.random() * 6.28; amp = rng.uniform(.008, .016); out = np.array([s * .08, rng.uniform(-.30, .50), 0])
+        for j in range(1, m + 1):
+            u = j / m; q = p + np.array([0, 0, -L * u]) + out * .06 * u * (1 - .7 * u) * 2; w = min(1, u * 2.5); q = q + np.array([math.sin(ph + u * 8.5) * amp * w, math.cos(ph + u * 8.5) * amp * w * .8, 0]); a = Vector((q[0], q[1] - J['neck01'].y, 0)); a = a.normalized() if a.length > 1e-4 else Vector((0, 1, 0)); hit = body.ray_cast(Vector((0, J['neck01'].y, q[2])) + a * .6, -a, .6)
+            if hit[0]: need = .6 - hit[3] + .030 + .012 * lay; have = math.hypot(q[0], q[1] - J['neck01'].y); q[:2] += np.array(a)[:2] * max(0, need - have)
+            pts.append(q)
+        pts = np.array(pts)
+        for _ in range(3): pts[2:-1] = (pts[1:-2] + 2 * pts[2:-1] + pts[3:]) / 4
+        S[i] = pts
+    from mathutils.kdtree import KDTree
+    kd = KDTree(guides); [kd.insert(Vector(g), i) for i, g in enumerate(G)]; kd.balance(); out = np.empty((n, k, 3)); fade = (1 - .72 * ease(T * 1.6))[:, None]
+    for i, r in enumerate(R):
+        s = 1 if r[0] > part else -1; near = [q[1] for q in kd.find_n(Vector(r), 5) if (1 if G[q[1]][0] > part else -1) == s] or [kd.find(Vector(r))[1]]; g = near[0]; j = near[min(1, len(near) - 1)]; w = .25 * rng.random(); base_ = S[g] * (1 - w) + S[j] * w; off = r - base_[0]; a = rng.random(3) - .5; tip = 1 - .6 * T; out[i] = base_ + off * fade + a * (.010 * ease(T * 3) * tip)[:, None]
+    o = curves(h.name + '_hair', out, mat, .00036, .00024); h.follow(o); return out
+def swept(h, mat, col, n=9000, length=.055, sides=.010, seed=3, brush=.5, volume=1.0):
+    """Short hair with a full, combed-up top."""
+    rng = np.random.default_rng(seed); R, Nn = h.roots(n, .02, .2, fill=.6); h.scalp(R, col); hs = h.hs; z0 = h.J['eye.L'].z; top = ease((R[:, 2] - z0 - .050 * hs) / (.045 * hs)); L = (sides + (length - sides) * top) * rng.uniform(.8, 1.08, n) * hs; t = np.linspace(0, 1, 12); sw = np.array([mnoise.noise_vector(Vector(r) * 16) for r in R])
+    d = Nn * .55 + np.c_[brush * top, .35 + .15 * top, .75 * top * volume - .7 * (1 - top)] + sw * .22; d /= np.linalg.norm(d, axis=1, keepdims=True); b = np.c_[.35 * top * brush, .75 * top + .15, -.55 * np.ones(n)] + sw * .15
+    P = R[:, None] + (d[:, None] * t[None, :, None] + b[:, None] * t[None, :, None] ** 2 * .7) * L[:, None, None]; o = curves(h.name + '_hair', P, mat, .00036, .00022); h.follow(o)
+def moustache(h, mat, n=2600):
+    J = h.J; rng = np.random.default_rng(4); co = TO(h.v[:13380]); bv = BVHTree.FromPolygons([Vector(c) for c in co], h.F); mz = (J['oris05'].z + J['oris01'].z) / 2; hs = h.hs; S = []
+    for i in range(n):
+        x = rng.uniform(-1, 1); z = mz + (.0125 + .008 * (1 - abs(x)) * rng.random() - .004 * abs(x)) * hs; q = bv.ray_cast(Vector((x * .025 * hs, -.6, z)), Vector((0, 1, 0)))
+        if not q[0]: continue
+        p = np.array(q[0]); t = np.linspace(0, 1, 6)[:, None]; S.append(p + (np.array([x * .55, -.55, -.62]) * t + np.array([x * .45, .15, -.12]) * t ** 2) * rng.uniform(.010, .0145) * hs)
+    o = curves(h.name + '_beard', np.array(S), mat, .00034, .00012); h.follow(o)
+def earrings(h):
+    gold = metal('gold'); J = h.J; co = TO(h.v[:13380]); e = J['eye.L'].z; hs = h.hs; ez = [i for i in range(13380) if co[i, 0] > .062 * hs and e - .075 * hs < co[i, 2] < e + .02 and J['head'].y - .03 * hs < co[i, 1] < J['head'].y + .06 * hs]; lob = co[min((i for i in ez if co[i, 0] > np.percentile(co[ez, 0], 55)), key=lambda i: co[i, 2])]
+    for s in (1, -1): o = ball('stud', .0042, gold); o.location = (lob[0] * s, lob[1] - .004, lob[2] + .006); bpy.context.view_layer.update(); mw = o.matrix_world.copy(); h.follow(o); o.matrix_basis = mw
+def glasses(h):
+    from sets import tube, simple
+    m = simple('gfr', (.03, .018, .012), .3); e = h.J['eye.L']; hs = h.hs; co = TO(h.v[:13380]); side = co[(np.abs(co[:, 2] - e.z) < .010 * hs) & (co[:, 1] > e.y) & (co[:, 1] < h.J['head'].y)]; tw = np.percentile(np.abs(side[:, 0]), 60) + .003; y = co[np.abs(co[:, 0]) < .006 * hs]; y = y[np.abs(y[:, 2] - e.z + .004) < .008][:, 1].min() - .004; ex = abs(e.x); z = e.z - .003; obs = []
+    for s in (1, -1): obs += [tube('rim', [(s * ex + .0275 * math.copysign(abs(math.cos(a)) ** .8, math.cos(a)), y + .010 * max(0, s * math.cos(a)) + .001, z + .0255 * math.copysign(abs(math.sin(a)) ** .8, math.sin(a))) for a in np.linspace(0, 6.283, 41)[:-1]], .0024, m, True), tube('arm', [(s * (ex + .0272), y + .011, z + .004), (s * tw * .97, y + .030, z + .006), (s * tw, h.J['head'].y - .005, z + .006)], .0019, m)]
+    obs.append(tube('bridge', [(-(ex - .0272), y + .001, z + .004), (0, y - .002, z + .009), (ex - .0272, y + .001, z + .004)], .0022, m))
+    for o in obs: bpy.context.view_layer.update(); mw = o.matrix_world.copy(); h.follow(o); o.matrix_basis = mw
+LOOK = {'eyebrows/eyebrows-trans-up': .55, 'eyebrows/eyebrows-angle-up': .15, 'eyes/*-eye-height1-incr': .5, 'eyes/*-eye-height2-incr': .7, 'eyes/*-eye-height3-incr': .5}   # open, friendly eyes
+def mia():
+    h = Human('mia', dict(gender='female', race={'caucasian': .60, 'asian': .20, 'african': .20}, seed=4, brow='eyebrow008', browtint=(.10, .06, .05), lash='eyelashes03', eye='toon', toon=dict(eyes=.52, head=1.27, nose=.70, jaw=.13, neck=.78), soft=.86, paint=dict(cheek=.55, nose=.35, lip=.75, ear=.35),
+        skin={'young_caucasian_female': .8, 'young_african_female': .2}, tint=(1.12, 1.0, .92), gamma=.82, rough=.44,
+        detail=LOOK | {'head/head-oval': .3, 'head/head-round': .35, 'cheek/*-cheek-volume-incr': .45, 'nose/nose-scale-horiz-decr': .4, 'nose/nose-point-up': .5, 'nose/nose-hump-decr': .5, 'mouth/mouth-upperlip-volume-incr': .3, 'mouth/mouth-lowerlip-volume-incr': .35, 'chin/chin-width-decr': .4}))
+    c = (.055, .026, .015); long_waves(h, shiny_hair('miahair', c), c); earrings(h); garment(h, fabric('knit', (.62, .27, .045), .9, 260, .5), front=.022, back=.03, sleeve=.97, off=.016, trim=fabric('rib', (.56, .23, .035), .9, 260), roll=2.4); trousers(h, fabric('denim', (.035, .060, .11), .9, 700)); arms_down(h); return h
+def leo():
+    h = Human('leo', dict(gender='male', race={'caucasian': .62, 'asian': .1, 'african': .28}, seed=6, brow='eyebrow012', browtint=(.09, .055, .045), lash='eyelashes01', eye='toon', toon=dict(eyes=.52, head=1.25, nose=.86, jaw=.03, neck=.92), soft=.86, paint=dict(cheek=.35, nose=.45, lip=.45, ear=.45),
+        skin={'young_caucasian_male2': .72, 'young_african_male': .28}, tint=(1.08, .96, .87), gamma=.86, rough=.46, detail=LOOK | {'head/head-square': .3, 'chin/chin-width-incr': .35, 'nose/nose-point-up': .2, 'nose/nose-hump-decr': .4, 'cheek/*-cheek-volume-incr': .2}))
+    c = (.030, .016, .010); swept(h, shiny_hair('leohair', c), c, brush=.28); garment(h, fabric('tee', (.055, .20, .24), .85, 700), front=.022, back=.028, sleeve=.46, trim=fabric('rib', (.035, .14, .17)), roll=1.4); arms_down(h); return h
+def dad():
+    h = Human('dad', dict(gender='male', age={'young': .30, 'old': .70}, race={'caucasian': .75, 'asian': .08, 'african': .17}, seed=8, brow='eyebrow012', lash='eyelashes01', eye='toon', browtint=(.95, .93, .90), browset=dict(lift=.013, thick=1.3), toon=dict(eyes=.42, head=1.27, nose=.98, jaw=.05, neck=.85), soft=.74, paint=dict(cheek=.55, nose=.6, lip=.35, ear=.5),
+        skin={'old_caucasian_male': .8, 'old_african_male': .2}, tint=(1.1, .99, .92), gamma=.84, rough=.48, weight={'averageweight': .7, 'maxweight': .3}, detail=LOOK | {'cheek/*-cheek-volume-incr': .4, 'head/head-round': .4}))
+    c = (.50, .48, .46); m = shiny_hair('greyhair', c, .45); swept(h, m, (.42, .36, .32), 7000, .040, .012, brush=.3, volume=.6); moustache(h, m); glasses(h); garment(h, fabric('cardigan', (.10, .17, .10), .9, 300, .5), front=.012, back=.034, sleeve=.9, trim=fabric('rib2', (.07, .12, .07), .9, 300), roll=1.8); arms_down(h); return h
+CAST = dict(mia=mia, leo=leo, dad=dad)

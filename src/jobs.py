@@ -1,18 +1,23 @@
-"""Render jobs that are not finished yet, one command per line. Rough pass first (6 fps), then the frames between (12 fps)."""
-import os
-W, S = 648, 12
-LAST = dict(table='table_1', photo='photo', hallway='hall_empty', inhand='white', s15_set='lock_11')   # the file each still job writes last
-def q(shot, out, rest, frames=None):
-    want = [f'{f:04d}' for f in range(*frames)] if frames else [LAST.get(out, 'plate')]
-    if not all(os.path.exists(f'build/f/{out}/{w}.png') for w in want): print(shot, f'build/f/{out}', *(frames or ()), *rest.split())
-def layer(k, a, b, c): q(k, k, f'--w {W} --n {S}', (a, b, c))
+"""Render jobs that are not finished yet, one per line: "<threads> <shots.py arguments>".
+usage: jobs.py k n   prints share k of n.  Shares are balanced by the measured cost of each job (processor seconds)."""
+import os, sys
+FPS, STEP = 24, 2     # every second frame is drawn (12 a second); the edit makes the ones between
+W, S = 648, 5         # width and samples of the acting layers
+J = []
+def add(cost, threads, args, last):
+    if not all(os.path.exists(f'build/f/{q}.png') for q in last): J.append((cost, threads, args))
+def still(k, out, last, cost, extra=''): add(cost, 4, f'{k} build/f/{out} --w 720 --n 20 {extra}'.strip(), [f'{out}/{last}'])
+def frames(k, out, dur, cost, chunk, opts, step=STEP, only=None):
+    fr = only or list(range(0, round(dur * FPS), step))
+    for i in range(0, len(fr), chunk): q = fr[i:i + chunk]; add(12 + cost * len(q), 1, f'{k} build/f/{out} {q[0]} {q[-1] + 1} {q[1] - q[0] if len(q) > 1 else 1} {opts}', [f'{out}/{f:04d}' for f in q])
+still('photo', 'photo', 'photo', 120); still('table', 'table', 'table_1', 200); still('inhand', 'inhand', 'white', 200)
+for k in ('feet', 'empty'): still('hallway', 'hallway', f'hall_{k}', 330, f'--layer {k}')
+for k in ('s03', 's05', 's07', 's10', 's11', 's15'): still(k, k + '_set', 'lock_11' if k == 's15' else 'plate', 260 if k == 's15' else 130, '--layer set')
+o = f'--w {W} --n {S}'
+for k, d in dict(s03=3.6, s05=3.0, s07=5.2, s10=3.0, s11=4.0, s15=3.2).items(): frames(k, k, d, 15, 6, o)
+frames('call', 'call', 4.8, 13, 7, o); frames('latch', 'latch', 4.0, 32, 4, o); frames('latch', 'latch', 0, 32, 4, o, only=[83, 85, 87, 89]); frames('lock', 'lock', 2.1, 30, 4, o)
+frames('call', 'call_set', 4.8, 3, 15, '--w 324 --n 8 --layer set', 4)
 if __name__ == '__main__':
-    for k in ('table', 'photo', 'hallway', 'inhand'): q(k, k, '--w 864 --n 32')
-    for k in ('s03', 's05', 's07', 's10', 's11', 's15'): q(k, k + '_set', '--w 864 --n 32 --layer set')
-    D = dict(s03=3.6, s05=3.0, s07=5.2, s10=3.0, s11=4.0, s15=3.2, latch=4.0, lock=2.1, call=4.8)
-    layer('latch', 83, 87, 2); layer('latch', 87, 91, 2)   # the hand snaps back here: every frame is needed
-    for off in (0, 2):
-        for k, d in D.items():
-            n = round(d * 24)
-            for a in range(0, n, 48): layer(k, a + off, min(a + 48, n), 4)
-        q('call', 'call_set', '--w 324 --n 10 --layer set', (off, 115, 4))
+    k, n = int(sys.argv[1]), int(sys.argv[2]); share = [[0, []] for _ in range(n)]
+    for j in sorted(J, key=lambda j: -j[0]): s = min(share, key=lambda s: s[0]); s[0] += j[0]; s[1].append(j)
+    for c, t, args in sorted(share[k - 1][1], key=lambda j: (-j[1], -j[0])): print(t, args)

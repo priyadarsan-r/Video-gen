@@ -1,11 +1,13 @@
 """Puts the rendered layers together: camera sway, moving messages, lightning, dust in the light, grain, captions, sound.
-usage: edit.py out.mp4 [--scale 1] [--from 0 --to 60] [--stills t,t,t]"""
+usage: edit.py out.mp4 [--scale 1] [--from 0 --to 60] [--stills t,t,t] [--share k/n | --join n]
+With --share it only draws picture share k of n; --join n puts the shares together and adds the sound."""
 import argparse, glob, json, math, os, subprocess, sys
 from multiprocessing import Pool
-import cv2, numpy as np
-A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--scale', type=float, default=1); A.add_argument('--from', dest='a', type=float, default=0); A.add_argument('--to', dest='b', type=float, default=60); A.add_argument('--stills'); a = A.parse_args()
+import cv2, numpy as np, shutil
+FF = shutil.which('ffmpeg') or __import__('imageio_ffmpeg').get_ffmpeg_exe()
+A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--scale', type=float, default=1); A.add_argument('--from', dest='a', type=float, default=0); A.add_argument('--to', dest='b', type=float, default=60); A.add_argument('--stills'); A.add_argument('--share'); A.add_argument('--join', type=int); a = A.parse_args()
 cv2.setNumThreads(1); W, H = int(1080 * a.scale) // 2 * 2, int(1920 * a.scale) // 2 * 2; FPS = 24; F, S = 'build/f', 'build/scr'
-EP = json.load(open('episodes/ep01.json')); VO = json.load(open('build/voices.json')); QUAD = json.load(open('build/screen.json'))
+EP = json.load(open('episodes/ep01.json')); VO = json.load(open('build/voices.json')); QUAD = json.load(open('build/screen.json')) if not a.join else 0
 SHOTS = [(0, 'table'), (1.9, 'chat0'), (5, 's03'), (8.6, 'photo'), (12, 's05'), (15, 'hall1'), (19.8, 's07'), (25, 'latch'), (29, 'chat1'), (32, 's10'), (35, 's11'), (39, 'hall2'), (45, 'ring'), (47.2, 'call'), (52, 's15'), (55.2, 'lock'), (57.3, 'end')]
 sm = lambda k: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, k)))
 wob = lambda t, s=0: (math.sin(t * 1.1 + s) + .6 * math.sin(t * 2.3 + s * 2.1 + 1) + .35 * math.sin(t * 4.1 + s * 3.7 + 2)) / 1.95
@@ -61,8 +63,8 @@ def shot(name, t, T):
     if name == 'table': on = sm((t - .35) * 12); im = img(f'{F}/table/table_0.png') * (1 - on) + img(f'{F}/table/table_1.png') * on; bz = any(b < t < b + .45 for b in (.35, 1.1)); return cam(im, 1.05 + .22 * sm(t / 2.2), H_['x'] + (.0035 * math.sin(t * 260) if bz else 0), H_['y'], H_['r'], (.58, .70))
     if name in ('chat0', 'chat1', 'ring'): at = {'chat0': .6, 'chat1': .35, 'ring': 0}[name]; bz = name == 'ring' or at < t < at + .35; return cam(screen(name, t), 1.05 + .06 * sm(t / 3), H_['x'] * 1.3 + (.003 * math.sin(t * 260) if bz else 0), H_['y'] * 1.3, H_['r'] * 1.5, (.47, .5))
     if name == 'photo':
-        im = img(f'{F}/photo/photo.png'); m = ((im.min(axis=2) - .72) / .2).clip(0, 1); m[:int(.7 * H)] = 0; m = cv2.GaussianBlur(m, (0, 0), 2 * W / 1080)[..., None]     # the little lamp glows red, not white
-        return cam((im ** 1.25 * .62 * (1 - m) + np.float32([.22, .36, 1]) * m) * (1 + .03 * wob(t * 7)), 1.04 + .12 * sm(t / 3.4), **H_, at=(.5, .42))
+        im = img(f'{F}/photo/photo.png')
+        return cam(im ** 1.1 * .92 * (1 + .04 * wob(t * 7)), 1.04 + .12 * sm(t / 3.4), **H_, at=(.5, .42))
     if name == 'hall1': return cam(img(f'{F}/hallway/hall_feet.png') * (1 + .02 * wob(t * 6)), 1.04 + .07 * t / 4.8, **H_, at=(.5, .52))
     if name == 'hall2': k = sm((t - 1.6) / .6); return cam(img(f'{F}/hallway/hall_feet.png') * (1 - k) + img(f'{F}/hallway/hall_empty.png') * k, 1.10 + .30 * sm(t / 6), **H_, at=(.5, .60)) * (1 + .02 * wob(t * 6))
     if name in ('latch', 'lock'): return cam(moving(name, t), 1.04 + .05 * t / 4, **H_)
@@ -94,14 +96,18 @@ def finish(im, name, t, T):
     return (im.clip(0, 1) * 255 + .5).astype(np.uint8)
 def frame(i): T = i / FPS; s, n = [x for x in SHOTS if x[0] <= T + 1e-6][-1]; return finish(shot(n, T - s, T), n, T - s, T)
 def part(j):
-    n, i0, i1 = j; o = f'{a.out}.part{n:02d}.mp4'; p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-maxrate', '5M', '-bufsize', '8M', '-profile:v', 'high', '-level', '4.1', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-threads', '1', o], stdin=subprocess.PIPE)
+    n, i0, i1 = j; o = f'{a.out}.part{n:02d}.mp4'; p = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'faster', '-crf', '22', '-maxrate', '5M', '-bufsize', '8M', '-profile:v', 'high', '-level', '4.1', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-threads', '1', o], stdin=subprocess.PIPE)
     for i in range(i0, i1): p.stdin.write(frame(i).tobytes())
     p.stdin.close(); assert p.wait() == 0; return o
 if __name__ == '__main__':
     if a.stills:
         for t in a.stills.split(','): cv2.imwrite(f'{a.out}_{float(t):05.2f}.jpg', frame(round(float(t) * FPS)), [cv2.IMWRITE_JPEG_QUALITY, 90])
         sys.exit()
-    i0, i1 = round(a.a * FPS), round(a.b * FPS); n = max(1, os.cpu_count() or 1); cut = np.linspace(i0, i1, n * 3 + 1).round().astype(int)
-    with Pool(n) as P: parts = P.map(part, [(k, cut[k], cut[k + 1]) for k in range(n * 3)], 1)
-    ls = a.out + '.txt'; open(ls, 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in parts))
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', ls, '-ss', str(a.a), '-to', str(a.b), '-i', 'build/audio.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', a.out], check=True); [os.remove(p) for p in parts + [ls]]
+    i0, i1 = round(a.a * FPS), round(a.b * FPS); n = max(1, os.cpu_count() or 1); piece = lambda k: f'{a.out}.share{k}.mp4'; ls = a.out + '.txt'
+    def join(parts, out, extra): open(ls, 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in parts)); subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', ls, *extra, out], check=True); [os.remove(p) for p in [*parts, ls]]
+    sound = ['-ss', str(a.a), '-to', str(a.b), '-i', 'build/audio.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart']
+    if a.join: join([piece(k) for k in range(1, a.join + 1)], a.out, sound); sys.exit()
+    if a.share: k, m = map(int, a.share.split('/')); i0, i1 = (round(i0 + (i1 - i0) * q / m) for q in (k - 1, k))
+    cut = np.linspace(i0, i1, n * 3 + 1).round().astype(int)
+    with Pool(n) as P: parts = P.map(part, [(int(cut[0]) * 100 + k, cut[k], cut[k + 1]) for k in range(n * 3)], 1)
+    join(parts, piece(k), ['-c', 'copy']) if a.share else join(parts, a.out, sound)
