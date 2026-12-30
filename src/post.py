@@ -81,9 +81,16 @@ def publish(me, urls, caption):
             if ig('GET', f'{VER}/{c}', fields='status_code')['status_code'] == 'PUBLISHED': return 'posted'
             raise SystemExit(f'Instagram did not publish it: {e}')
     raise SystemExit(f'Instagram did not take the video: {why}')
+def facebook():      # only for the connection test: what a Facebook token could do
+    global API, TOKEN; API, TOKEN = 'https://graph.facebook.com', SECRET
+    for what, f in dict(permissions=lambda: sorted(x['permission'] for x in ig('GET', f'{VER}/me/permissions')['data'] if x['status'] == 'granted'), valid_for_hours=lambda: (lambda e: 'no end' if not e else round((e - time.time()) / 3600, 1))(ig('GET', f'{VER}/debug_token', input_token=SECRET)['data'].get('expires_at', 0)), pages_with_instagram=lambda: '%d of %d' % (lambda P: (sum('instagram_business_account' in x for x in P), len(P)))(ig('GET', f'{VER}/me/accounts', fields='instagram_business_account')['data'])).items():
+        try: print('Facebook token,', what + ':', f())
+        except (Refused, KeyError) as e: print('Facebook token,', what + ':', 'refused:', e)
 def whoami():
     try: return ig('GET', f'{VER}/me', fields='user_id,username,account_type')
-    except Refused as e: raise SystemExit(f'::error::Instagram did not accept the saved token: {e}. What is saved looks like {kind(SECRET)}.')
+    except Refused as e:
+        if SECRET.startswith('EAA'): facebook()
+        raise SystemExit(f'::error::Instagram did not accept the saved token: {e}. What is saved looks like {kind(SECRET)}.')
 def main(do):
     S, P = json.load(open('schedule.json')), json.load(open('posted.json')); now = lambda: dt.datetime.now(zoneinfo.ZoneInfo(S['zone'])); today = str(now().date())
     if do == 'daily' and not S['on']: print('Daily posting is switched off in schedule.json'); return
