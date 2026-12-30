@@ -35,7 +35,7 @@ def ringtone(s):
     return .32 * unit(x) * np.minimum(1, (s["dur"] - T(s["dur"])) * 20)
 def airport(s):
     d = s["dur"]; t = T(d); x = .5 * unit(flt(noise(d), 200, 1500) * (1 + .4 * sin(.9, t) + .3 * sin(2.3, t))); 
-    for i, f in enumerate([880, 698, 784]): n = note(f, 1.1, 2.6); q = int((.15 + i * .32) * SR); x[q: q + len(n)] += .22 * n
+    for i, f in enumerate([880, 698, 784]): n = note(f, 1.1, 2.6); q = int((.15 + i * .32) * SR); n = n[: max(0, len(x) - q)]; x[q: q + len(n)] += .22 * n
     return .2 * x * np.minimum(1, np.minimum(t * 6, (d - t) * 25))
 def riser(s): d = s["dur"]; t = T(d); k = t / d; f = 110 * 2 ** (k * 1.6); ph = 2 * np.pi * np.cumsum(f) / SR; return .42 * unit((np.sin(ph) + np.sin(ph * 1.059) + .6 * np.sin(ph * 2.01)) * k ** 2 + .5 * flt(noise(d), 1200, 6000) * k ** 3) * np.minimum(1, (d - t) * 60)
 def creak(_): t = T(1.1); f = 210 + 90 * np.sin(t * 4) + 25 * np.sin(t * 31); return .3 * unit(hall(flt(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (rng.random(len(t)) > .35) * np.sin(np.pi * t / 1.1) ** 2, 300, 2600), .8, .3))

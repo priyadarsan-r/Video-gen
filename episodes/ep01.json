@@ -1,67 +1,453 @@
 {
-  "id": "ep01",
-  "series": "WRONG NUMBER",
-  "title": "Episode 1",
-  "duration": 60,
-  "fps": 24,
-  "voices": {
-    "mia":      { "voice": "af_heart", "speed": 0.98 },
-    "whisper":  { "voice": "af_heart", "speed": 0.88, "fx": "whisper" },
-    "stranger": { "voice": "am_michael", "speed": 0.92, "fx": "door" },
-    "stranger_dark": { "voice": "am_michael", "speed": 0.78, "fx": "door_dark" },
-    "leo":      { "voice": "am_michael", "speed": 1.0, "fx": "call" }
+ "id": "ep01",
+ "series": "WRONG NUMBER",
+ "title": "Episode 1",
+ "duration": 50.2,
+ "fps": 24,
+ "voices": {
+  "mia": {
+   "voice": "af_heart",
+   "speed": 0.98
   },
-  "lines": [
-    { "id": "l1", "t": 12.1, "who": "whisper",  "speaker": "mia", "text": "Dad died two years ago." },
-    { "id": "l2", "t": 17.4, "who": "stranger", "speaker": "door", "label": "Voice outside", "text": "Mia? It's Leo." },
-    { "id": "l3", "t": 20.0, "who": "stranger", "speaker": "door", "label": "Voice outside", "text": "I forgot my keys." },
-    { "id": "l4", "t": 35.2, "who": "mia", "speaker": "mia", "text": "Leo, what did you give me on our first anniversary?" },
-    { "id": "l5", "t": 42.2, "who": "stranger_dark", "speaker": "door", "label": "Voice outside", "text": "Open the door, Mia." },
-    { "id": "l6", "t": 47.6, "who": "leo", "speaker": "leo", "label": "Leo", "text": "I just landed." },
-    { "id": "l7", "t": 49.6, "who": "leo", "speaker": "leo", "label": "Leo", "text": "Who are you talking to?" }
-  ],
-  "sfx": [
-    { "t": 0.35, "name": "buzz" }, { "t": 1.1, "name": "buzz" },
-    { "t": 2.5, "name": "message" }, { "t": 2.55, "name": "hit" },
-    { "t": 9.4, "name": "thunder" },
-    { "t": 15.2, "name": "doorbell" },
-    { "t": 28.5, "name": "buzz" }, { "t": 29.3, "name": "message" }, { "t": 29.4, "name": "hit" },
-    { "t": 32.0, "name": "heartbeat", "dur": 3.0 },
-    { "t": 39.0, "name": "heartbeat", "dur": 3.2 },
-    { "t": 42.1, "name": "hit" },
-    { "t": 45.0, "name": "ringtone", "dur": 2.2 },
-    { "t": 47.2, "name": "airport", "dur": 4.8 },
-    { "t": 51.9, "name": "hit" },
-    { "t": 52.2, "name": "riser", "dur": 5.0 },
-    { "t": 53.6, "name": "creak" }, { "t": 55.3, "name": "creak" },
-    { "t": 57.05, "name": "lock" }, { "t": 57.3, "name": "boom" }
-  ],
-  "flashes": [9.4, 9.65, 39.6],
-  "silence": [39.0, 42.0],
-  "shots": [
-    { "start": 0,    "type": "table", "buzz": [0.35, 1.1] },
-    { "start": 1.9,  "type": "chat", "time": "11:47", "name": "Dad", "seen": "last seen 2 years ago",
-      "old": [["14 Dec 2024", "Reached home, kiddo?"], ["", "Call me when you wake up."]], "msg": "Don't open the door.", "at": 0.6 },
-    { "start": 5,    "type": "closeup", "bg": "room", "glow": 1, "zoom": [[0,1.05],[3.6,1.18]], "open": [[0,0.75],[0.8,0.8],[1.4,1.25]],
-      "brow": [[0,0],[1.4,0.9]], "worry": [[0,0.1],[1.5,0.9]], "look": [[0,[0,0.9]],[2.2,[0,0.9]],[2.6,[0.9,-0.3]]], "part": [[1.2,0],[1.8,0.25]], "blinks": [0.5] },
-    { "start": 8.6,  "type": "photo" },
-    { "start": 12,   "type": "closeup", "bg": "room", "glow": 0.7, "zoom": [[0,1.35],[3,1.45]], "turn": 0.35, "open": 1.12, "brow": 0.6, "worry": 1,
-      "look": [[0,[0.8,-0.2]],[1.9,[0.8,-0.2]],[2.3,[0,0.8]]], "blinks": [2.1] },
-    { "start": 15,   "type": "hallway", "feet": 1 },
-    { "start": 19.8, "type": "closeup", "bg": "door", "glow": 0.25, "zoom": [[0,1.0],[5,1.12]], "turn": [[0,-0.5],[1.6,-0.1]], "open": [[0,1.15],[2.2,1.15],[3,0.95]],
-      "brow": [[0,0.7],[2.4,0.7],[3,0.45]], "worry": [[0,0.8],[2.4,0.8],[3.1,0.38]], "smile": [[2.3,0],[3.2,0.7]], "look": [[0,[-0.8,0]],[2,[-0.5,0]]], "blinks": [2.4, 4.3] },
-    { "start": 25,   "type": "latch", "reach": [[0,0],[3.1,0.86],[3.6,0.86],[4.0,0.72]] },
-    { "start": 29,   "type": "chat", "time": "11:49", "name": "Dad", "seen": "online",
-      "old": [["Today", "Don't open the door."]], "msg": "That's not Leo.", "at": 0.35 },
-    { "start": 32,   "type": "closeup", "bg": "door", "glow": 0.9, "zoom": [[0,2.1],[3,2.35]], "focus": -20, "open": [[0,0.9],[0.5,1.35]], "brow": 1, "worry": 1,
-      "look": [[0,[0,0.8]],[0.9,[0,0.8]],[1.2,[-0.9,0]]], "blinks": [0.35] },
-    { "start": 35,   "type": "closeup", "bg": "door", "glow": 0.4, "zoom": [[0,1.2],[4,1.3]], "turn": -0.45, "open": 1.0, "brow": 0.2, "worry": 0.75, "look": [-0.8, 0], "blinks": [1.7] },
-    { "start": 39,   "type": "hallway", "feet": [[0,1],[1.6,1],[2.2,0]], "push": 1, "dark": 1 },
-    { "start": 45,   "type": "ringing", "name": "Leo", "sub": "Incoming video call" },
-    { "start": 47.2, "type": "call", "name": "Leo" },
-    { "start": 52,   "type": "closeup", "bg": "lock", "glow": 0.9, "x": -140, "zoom": [[0,1.0],[3,1.08]], "open": [[0,1.1],[1,1.35]], "brow": 1, "worry": 1, "lockTurn": [[1.4,0],[3.2,0.35]],
-      "look": [[0,[0,0.8]],[0.8,[0,0.8]],[1.3,[0,0]],[2,[0.95,0]]], "part": 0.3, "turn": [[1.6,0],[2.6,0.3]], "blinks": [0.6] },
-    { "start": 55.2, "type": "lock", "turnTo": [[0,0.35],[1.5,0.8],[1.8,0.8],[1.92,1]] },
-    { "start": 57.3, "type": "end", "q": "Who has the key?", "sub": "Part 2 tomorrow" }
-  ]
+  "whisper": {
+   "voice": "af_heart",
+   "speed": 0.88,
+   "fx": "whisper"
+  },
+  "stranger": {
+   "voice": "am_michael",
+   "speed": 0.92,
+   "fx": "door"
+  },
+  "stranger_dark": {
+   "voice": "am_michael",
+   "speed": 0.78,
+   "fx": "door_dark"
+  },
+  "leo": {
+   "voice": "am_michael",
+   "speed": 1.0,
+   "fx": "call"
+  },
+  "mia_loud": {
+   "voice": "af_heart",
+   "speed": 1.08
+  },
+  "leo_urgent": {
+   "voice": "am_michael",
+   "speed": 1.12,
+   "fx": "call"
+  }
+ },
+ "lines": [
+  {
+   "id": "a1",
+   "t": 4.3,
+   "who": "whisper",
+   "speaker": "mia",
+   "text": "Dad?"
+  },
+  {
+   "id": "a2",
+   "t": 7.3,
+   "who": "whisper",
+   "speaker": "mia",
+   "text": "Dad died two years ago."
+  },
+  {
+   "id": "b1",
+   "t": 10.45,
+   "who": "stranger",
+   "speaker": "door",
+   "label": "Voice outside",
+   "text": "Mia? It's Leo."
+  },
+  {
+   "id": "b2",
+   "t": 11.85,
+   "who": "stranger",
+   "speaker": "door",
+   "label": "Voice outside",
+   "text": "I forgot my keys."
+  },
+  {
+   "id": "a3",
+   "t": 14.15,
+   "who": "mia_loud",
+   "speaker": "mia",
+   "text": "Coming!"
+  },
+  {
+   "id": "a4",
+   "t": 21.4,
+   "who": "mia",
+   "speaker": "mia",
+   "text": "Leo, what did you give me on our first anniversary?"
+  },
+  {
+   "id": "b3",
+   "t": 27.3,
+   "who": "stranger_dark",
+   "speaker": "door",
+   "label": "Voice outside",
+   "text": "Open the door, Mia."
+  },
+  {
+   "id": "a5",
+   "t": 29.65,
+   "who": "whisper",
+   "speaker": "mia",
+   "text": "Who are you?"
+  },
+  {
+   "id": "a6",
+   "t": 32.65,
+   "who": "mia_loud",
+   "speaker": "mia",
+   "text": "Leo?!"
+  },
+  {
+   "id": "c1",
+   "t": 33.7,
+   "who": "leo",
+   "speaker": "leo",
+   "label": "Leo",
+   "text": "I just landed."
+  },
+  {
+   "id": "c2",
+   "t": 35.25,
+   "who": "leo",
+   "speaker": "leo",
+   "label": "Leo",
+   "text": "Who are you talking to?"
+  },
+  {
+   "id": "a7",
+   "t": 38.0,
+   "who": "mia",
+   "speaker": "mia",
+   "text": "Then who's at my door?"
+  },
+  {
+   "id": "c3",
+   "t": 40.0,
+   "who": "leo_urgent",
+   "speaker": "leo",
+   "label": "Leo",
+   "text": "Mia, get out of there!"
+  }
+ ],
+ "hooks": [
+  {
+   "t": 0,
+   "d": 1.6,
+   "y": 1540,
+   "text": "A dead man just texted her."
+  },
+  {
+   "t": 15.3,
+   "d": 1.7,
+   "y": 340,
+   "text": "Would you open it?"
+  },
+  {
+   "t": 25.1,
+   "d": 2.0,
+   "y": 340,
+   "text": "Watch the light under the door."
+  },
+  {
+   "t": 42.0,
+   "d": 2.2,
+   "y": 340,
+   "text": "Look at the lock."
+  }
+ ],
+ "sfx": [
+  {
+   "t": 0,
+   "name": "hit"
+  },
+  {
+   "t": 0.3,
+   "name": "buzz"
+  },
+  {
+   "t": 1.0,
+   "name": "buzz"
+  },
+  {
+   "t": 1.95,
+   "name": "message"
+  },
+  {
+   "t": 2.0,
+   "name": "hit"
+  },
+  {
+   "t": 5.9,
+   "name": "thunder"
+  },
+  {
+   "t": 9.75,
+   "name": "doorbell"
+  },
+  {
+   "t": 16.75,
+   "name": "buzz"
+  },
+  {
+   "t": 17.65,
+   "name": "message"
+  },
+  {
+   "t": 17.7,
+   "name": "hit"
+  },
+  {
+   "t": 19.5,
+   "name": "heartbeat",
+   "dur": 2.6
+  },
+  {
+   "t": 25.0,
+   "name": "heartbeat",
+   "dur": 2.3
+  },
+  {
+   "t": 26.2,
+   "name": "creak"
+  },
+  {
+   "t": 27.25,
+   "name": "hit"
+  },
+  {
+   "t": 31.0,
+   "name": "ringtone",
+   "dur": 1.4
+  },
+  {
+   "t": 33.5,
+   "name": "airport",
+   "dur": 3.8
+  },
+  {
+   "t": 37.25,
+   "name": "hit"
+  },
+  {
+   "t": 39.9,
+   "name": "airport",
+   "dur": 1.5
+  },
+  {
+   "t": 41.0,
+   "name": "riser",
+   "dur": 5.6
+  },
+  {
+   "t": 42.6,
+   "name": "creak"
+  },
+  {
+   "t": 44.4,
+   "name": "creak"
+  },
+  {
+   "t": 45.95,
+   "name": "lock"
+  },
+  {
+   "t": 46.2,
+   "name": "hit"
+  },
+  {
+   "t": 47.1,
+   "name": "boom"
+  },
+  {
+   "t": 48.2,
+   "name": "message"
+  },
+  {
+   "t": 48.25,
+   "name": "hit"
+  }
+ ],
+ "flashes": [
+  5.9,
+  6.1,
+  25.4,
+  46.2
+ ],
+ "silence": [
+  25.0,
+  27.2
+ ],
+ "shots": [
+  {
+   "start": 0,
+   "id": "cold",
+   "type": "person",
+   "set": "s10"
+  },
+  {
+   "start": 1.6,
+   "type": "chat",
+   "time": "11:47",
+   "name": "Dad",
+   "seen": "last seen 2 years ago",
+   "old": [
+    [
+     "14 Dec 2024",
+     "Reached home, kiddo?"
+    ],
+    [
+     "",
+     "Call me when you wake up."
+    ]
+   ],
+   "msg": "Don't open the door.",
+   "at": 0.35,
+   "id": "chat0"
+  },
+  {
+   "start": 3.6,
+   "id": "m1",
+   "type": "person",
+   "set": "s03"
+  },
+  {
+   "start": 5.5,
+   "id": "photo",
+   "type": "photo"
+  },
+  {
+   "start": 7.0,
+   "id": "m2",
+   "type": "person",
+   "set": "s05"
+  },
+  {
+   "start": 9.7,
+   "id": "hall1",
+   "type": "hall"
+  },
+  {
+   "start": 11.6,
+   "id": "m3",
+   "type": "person",
+   "set": "s07"
+  },
+  {
+   "start": 13.3,
+   "id": "m4",
+   "type": "person",
+   "set": "s07"
+  },
+  {
+   "start": 15.2,
+   "id": "latch",
+   "type": "latch"
+  },
+  {
+   "start": 17.4,
+   "type": "chat",
+   "time": "11:49",
+   "name": "Dad",
+   "seen": "online",
+   "old": [
+    [
+     "Today",
+     "Don't open the door."
+    ]
+   ],
+   "msg": "That's not Leo.",
+   "at": 0.25,
+   "id": "chat1"
+  },
+  {
+   "start": 19.2,
+   "id": "m5",
+   "type": "person",
+   "set": "s10"
+  },
+  {
+   "start": 21.2,
+   "id": "m6",
+   "type": "person",
+   "set": "s11"
+  },
+  {
+   "start": 25.0,
+   "id": "hall2",
+   "type": "hall",
+   "dark": 1.2
+  },
+  {
+   "start": 29.2,
+   "id": "m7",
+   "type": "person",
+   "set": "s10"
+  },
+  {
+   "start": 31.0,
+   "type": "ringing",
+   "name": "Leo",
+   "sub": "Incoming video call",
+   "id": "ring"
+  },
+  {
+   "start": 32.3,
+   "id": "m8",
+   "type": "person",
+   "set": "s11"
+  },
+  {
+   "start": 33.5,
+   "id": "call",
+   "type": "call",
+   "name": "Leo"
+  },
+  {
+   "start": 37.3,
+   "id": "m9",
+   "type": "person",
+   "set": "s07"
+  },
+  {
+   "start": 39.9,
+   "id": "call2",
+   "type": "call2"
+  },
+  {
+   "start": 41.4,
+   "id": "m10",
+   "type": "person",
+   "set": "s15"
+  },
+  {
+   "start": 44.4,
+   "id": "lock",
+   "type": "lock"
+  },
+  {
+   "start": 46.2,
+   "id": "m11",
+   "type": "person",
+   "set": "s10"
+  },
+  {
+   "start": 47.1,
+   "type": "end",
+   "q": "Who has the key?",
+   "from": "Dad",
+   "msg": "He has mine.",
+   "msgAt": 1.1,
+   "sub": "Part 2 tomorrow",
+   "id": "end"
+  }
+ ]
 }

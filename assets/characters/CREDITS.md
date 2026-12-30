@@ -1,0 +1,8 @@
+# Characters
+Sample characters made with VRoid Studio (pixiv Inc.).
+
+- `AvatarSample_A.vrm` (Mia): may be used in videos, commercially too, changed and shared free of charge; no credit needed. Do not sell the file itself or relabel it CC0.
+- `HairSample_Male.vrm` (Leo): CC0
+- `Sakurada_Fumiriya.vrm` (Dad, recoloured by the code, with glasses and moustache added): CC0
+
+The licence of each character is also written inside its file.
