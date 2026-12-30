@@ -98,6 +98,9 @@ def main(do):
     if not SECRET:
         print('::warning::INSTAGRAM_TOKEN is missing, so nothing was posted. Add it in Settings, Secrets and variables, Actions.'); sys.exit(do != 'daily')
     fresh = token(); me = whoami(); print('Connected to Instagram as a', me.get('account_type', 'professional'), 'account')
+    if do == 'check' and P['posts'] and P['posts'][-1]['id'].isdigit():
+        try: x = ig('GET', f'{VER}/{P["posts"][-1]["id"]}', fields='permalink,media_product_type,timestamp'); print('Last post:', x.get('permalink'), x.get('media_product_type'), x.get('timestamp'))
+        except Refused as e: print('Last post could not be read:', e)
     if do == 'check': fresh and save('Renew the Instagram token'); return
     if not n: fresh and save('Renew the Instagram token'); raise SystemExit('There is no finished episode to post')
     if do == 'daily':
