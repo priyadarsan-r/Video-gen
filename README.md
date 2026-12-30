@@ -13,7 +13,7 @@ Needs Python 3.13, Node 22, ffmpeg and Google Chrome.
 It takes about an hour on a 4-core processor. If it stops, run it again: finished frames are kept in `build/f`.
 
 ## Where things are
-- `episodes/ep01.json`: lines, captions, phone messages, sound effects and their times
+- `episodes/ep01.json`: lines, hooks (the yellow on-screen questions), captions, phone messages, sound effects and their times
 - `src/actors.py`: the characters and their expressions, blinks and speech
 - `assets/characters/`: the character files and their credits
 - `src/sets.py`: the room, hallway, door, lock and phone

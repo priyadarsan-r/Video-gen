@@ -10,7 +10,7 @@ def still(k, out, last, cost, extra=''): add(cost, 4, f'{k} build/f/{out} --w 72
 def frames(k, out, dur, cost, chunk, opts, step=STEP, only=None):
     fr = only or list(range(0, round(dur * FPS), step))
     for i in range(0, len(fr), chunk): q = fr[i:i + chunk]; add(12 + cost * len(q), 1, f'{k} build/f/{out} {q[0]} {q[-1] + 1} {q[1] - q[0] if len(q) > 1 else 1} {opts}', [f'{out}/{f:04d}' for f in q])
-still('photo', 'photo', 'photo', 330); still('table', 'table', 'table_1', 560); still('inhand', 'inhand', 'white', 430)
+still('photo', 'photo', 'photo', 330); still('inhand', 'inhand', 'white', 430)
 for k, c in dict(feet=480, empty=370).items(): still('hallway', 'hallway', f'hall_{k}', c, f'--layer {k}')
 for k, c in dict(s03=230, s05=290, s07=460, s10=480, s11=440, s15=390).items(): still(k, k + '_set', 'lock_11' if k == 's15' else 'plate', c, '--layer set')
 o, few = f'--w {W} --n {S}', f'--w {W} --n 2'     # the lock is still and plain, so two samples are enough

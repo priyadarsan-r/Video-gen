@@ -8,7 +8,7 @@ FF = shutil.which('ffmpeg') or __import__('imageio_ffmpeg').get_ffmpeg_exe()
 A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--scale', type=float, default=1); A.add_argument('--from', dest='a', type=float, default=0); A.add_argument('--to', dest='b', type=float, default=60); A.add_argument('--stills'); A.add_argument('--share'); A.add_argument('--join', type=int); a = A.parse_args()
 cv2.setNumThreads(1); W, H = int(1080 * a.scale) // 2 * 2, int(1920 * a.scale) // 2 * 2; FPS = 24; F, S = 'build/f', 'build/scr'
 EP = json.load(open('episodes/ep01.json')); VO = json.load(open('build/voices.json')); QUAD = json.load(open('build/screen.json')) if not a.join else 0
-SHOTS = [(0, 'table'), (1.9, 'chat0'), (5, 's03'), (8.6, 'photo'), (12, 's05'), (15, 'hall1'), (19.8, 's07'), (25, 'latch'), (29, 'chat1'), (32, 's10'), (35, 's11'), (39, 'hall2'), (45, 'ring'), (47.2, 'call'), (52, 's15'), (55.2, 'lock'), (57.3, 'end')]
+SHOTS = [(0, 'cold'), (1.9, 'chat0'), (5, 's03'), (8.6, 'photo'), (12, 's05'), (15, 'hall1'), (19.8, 's07'), (25, 'latch'), (29, 'chat1'), (32, 's10'), (35, 's11'), (39, 'hall2'), (45, 'ring'), (47.2, 'call'), (52, 's15'), (55.2, 'lock'), (57.3, 'end')]
 sm = lambda k: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, k)))
 wob = lambda t, s=0: (math.sin(t * 1.1 + s) + .6 * math.sin(t * 2.3 + s * 2.1 + 1) + .35 * math.sin(t * 4.1 + s * 3.7 + 2)) / 1.95
 C = {}
@@ -60,7 +60,7 @@ def close(s, t, z0, z1, d, lift=0, at=(.5, .42)):
     return over(cam(pl, 1 + (z - 1) * k, x * k, y * k, r, at), cam(moving(s, t, True), z, x, y, r, at).clip(0, 1))
 def shot(name, t, T):
     H_ = dict(x=.007 * wob(t * 1.2, 2), y=.008 * wob(t * 1.1, 5), r=.4 * wob(t * .9, 8))
-    if name == 'table': on = sm((t - .35) * 12); im = img(f'{F}/table/table_0.png') * (1 - on) + img(f'{F}/table/table_1.png') * on; bz = any(b < t < b + .45 for b in (.35, 1.1)); return cam(im, 1.05 + .22 * sm(t / 2.2), H_['x'] + (.0035 * math.sin(t * 260) if bz else 0), H_['y'], H_['r'], (.58, .70))
+    if name == 'cold': return close('s10', .92 + t, 1.0, 1.42, 3)     # opens on her fear, pushing in
     if name in ('chat0', 'chat1', 'ring'): at = {'chat0': .6, 'chat1': .35, 'ring': 0}[name]; bz = name == 'ring' or at < t < at + .35; return cam(screen(name, t), 1.05 + .06 * sm(t / 3), H_['x'] * 1.3 + (.003 * math.sin(t * 260) if bz else 0), H_['y'] * 1.3, H_['r'] * 1.5, (.47, .5))
     if name == 'photo':
         im = img(f'{F}/photo/photo.png')
@@ -71,7 +71,7 @@ def shot(name, t, T):
     if name == 'call':
         bg = cv2.GaussianBlur(moving('call_set', t), (0, 0), 5 * W / 1080); s = dict(x=.012 * wob(t * 1.6, 2), y=.014 * wob(t * 1.5, 5), r=.9 * wob(t * 1.1, 8)); im = over(cam(bg, 1.06, s['x'] * .6, s['y'] * .6, s['r']), cam(moving('call', t, True), 1.06, **s).clip(0, 1)); im = lay(im, f'{S}/ui_{min(6, int(t) + 1)}.png')
         q = 1.3 + abs((t * .55) % 3.0 - 1.5); q = min(q, 2.9); p = close('s10', q, 1.02, 1.02, 3); w, h, x, y = int(.25 * W), int(.25 * W * 1.42), int(.71 * W), int(.10 * H); p = cv2.resize(p[int(.08 * H):int(.08 * H) + int(W * 1.42)], (w, h), interpolation=cv2.INTER_AREA); m = np.zeros((h, w), np.uint8); r = int(.03 * W); cv2.rectangle(m, (r, 0), (w - r, h), 255, -1); cv2.rectangle(m, (0, r), (w, h - r), 255, -1); [cv2.circle(m, c, r, 255, -1, cv2.LINE_AA) for c in ((r, r), (w - r - 1, r), (r, h - r - 1), (w - r - 1, h - r - 1))]; m = (m / 255.)[..., None]; im[y:y + h, x:x + w] = im[y:y + h, x:x + w] * (1 - m) + p * m; return im
-    if name == 'end': return lay(lay(np.zeros((H, W, 3), np.float32), f'{S}/end_a.png', sm(t / .35)), f'{S}/end_b.png', sm((t - .9) / .4))
+    if name == 'end': m = EP['shots'][-1]['msgAt']; return lay(lay(lay(np.zeros((H, W, 3), np.float32), f'{S}/end_a.png', sm(t / .3)), f'{S}/end_b.png', sm((t - m) / .15)), f'{S}/end_c.png', sm((t - m - .35) / .25))
     z = dict(s03=(1.03, 1.13, 3.6), s05=(1.04, 1.10, 3), s07=(1.03, 1.10, 5.2), s10=(1.03, 1.15, 3), s11=(1.03, 1.10, 4), s15=(1.03, 1.08, 3.2))[name]; return close(name, t, *z)
 R = np.random.default_rng(5); DU = R.random((70, 6)); GR = [cv2.GaussianBlur(R.normal(0, 1, (H, W)).astype(np.float32), (0, 0), .7) * 1.7 for _ in range(6)]
 VX, VY = np.meshgrid(np.linspace(-1, 1, W, dtype=np.float32), np.linspace(-1, 1, H, dtype=np.float32)); VG = (1 - .26 * (VX ** 2 * .6 + VY ** 2 * .7).clip(0, 1.3) ** 1.4)[..., None]
@@ -90,7 +90,9 @@ def finish(im, name, t, T):
         im = im * VG
         im = im + (GR[int(T * FPS) % 6] * .014 * (1.1 - im.mean(axis=2).clip(0, 1)))[..., None]
     im = im.clip(0, 1)
-    if .1 < T < 1.9: im = lay(im, f'{S}/title.png', sm((T - .1) * 5) * sm((1.9 - T) * 6))
+    if T < 1.9: im = lay(im, f'{S}/title.png', sm((1.9 - T) * 6))
+    for i, h in enumerate(EP['hooks']):
+        if h['t'] <= T < h['t'] + h['d']: u = T - h['t']; im = lay(im, f'{S}/hook_{i}.png', (1 if h['t'] == 0 else sm(u * 8)) * sm((h['d'] - u) * 8))
     for l in EP['lines']:
         if l['t'] - .05 <= T <= l['t'] + VO[l['id']]['spoken'] + .3 and T < next((s for s, _ in SHOTS if s > l['t'] and s >= l['t'] + VO[l['id']]['spoken']), 99): im = lay(im, f'{S}/cap_{l["id"]}.png')
     return (im.clip(0, 1) * 255 + .5).astype(np.uint8)
