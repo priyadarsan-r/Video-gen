@@ -100,7 +100,7 @@ def latch(close=False):
     h = CAST['mia'](); reach(h); bpy.context.view_layer.update(); tip = h.arm.matrix_world @ h.arm.pose.bones['finger2-3.R'].tail; want = p + Vector((.012, -.034, -.004)); off = want - tip; cam = camera(p + Vector((-.27, -.44, .13)), p + Vector((.035, 0, -.015)), 44, p + Vector((0, -.03, 0)), 3.0); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads)
     for o in D.objects:     # only her hand is seen: skip the rest
         if any(q in o.name for q in ('hair', 'eye', 'stud', 'legs')): o.hide_render = True
-    def upd(t): k = key([(0.3, 0), (3.0, 1), (3.45, 1), (3.75, .72)], t); h.arm.location = off + Vector((.22, -.20, -.16)) * (1 - k) + Vector((.0015 * wob(t * 4), .001 * wob(t * 5, 2), .0015 * wob(t * 4.4, 4)))
+    def upd(t): k = key([(0.3, 0), (3.0, 1), (3.45, 1), (3.75, .72)], t); h.arm.location = off + Vector((.22, -.20, -.16)) * (1 - k) + Vector((0, -.05, 0)) * (1 - k) ** .3 + Vector((.0015 * wob(t * 4), .001 * wob(t * 5, 2), .0015 * wob(t * 4.4, 4)))
     render(cam, upd, 4.0, a.out)
 def reach(h):
     """Right arm forward, wrist level, fingers about to pinch the latch. She faces the door."""

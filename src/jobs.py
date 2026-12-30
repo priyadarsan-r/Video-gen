@@ -18,6 +18,10 @@ for k, d, c in (('s03', 3.6, 20), ('s05', 3.0, 28), ('s07', 5.2, 20), ('s10', 3.
 frames('call', 'call', 4.8, 15, 7, o); frames('latch', 'latch', 4.0, 25, 5, few); frames('latch', 'latch', 0, 25, 4, few, only=[83, 85, 87, 89]); frames('lock', 'lock', 2.1, 25, 5, few)
 frames('call', 'call_set', 4.8, 9, 10, '--w 324 --n 8 --layer set', 4)
 if __name__ == '__main__':
-    k, n = int(sys.argv[1]), int(sys.argv[2]); share = [[0, []] for _ in range(n)]
-    for j in sorted(J, key=lambda j: -j[0]): s = min(share, key=lambda s: s[0]); s[0] += j[0]; s[1].append(j)
-    for c, t, args in sorted(share[k - 1][1], key=lambda j: (-j[1], -j[0])): print(t, args)
+    k, n = int(sys.argv[1]), int(sys.argv[2]); share = [[[0] * 4, []] for _ in range(n)]     # each machine has four workers
+    for c, t, args in sorted(J, key=lambda j: (-j[1], -j[0])):
+        s = min(share, key=lambda s: min(s[0])); s[1].append((c, t, args))
+        if t == 4: s[0] = [w + c / 4 for w in s[0]]
+        else: s[0][s[0].index(min(s[0]))] += c
+    if '-v' in sys.argv: print([round(max(s[0])) for s in share], file=sys.stderr)
+    for c, t, args in share[k - 1][1]: print(t, args)
