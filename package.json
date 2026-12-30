@@ -1,2 +1,13 @@
-{ "name": "wrong-number", "version": "3.0.0", "private": true, "type": "module",
-  "dependencies": { "@fontsource/inter": "6.0.1", "@pixiv/three-vrm": "3.7.0", "playwright-core": "1.66.1", "three": "0.180.0" } }
+{
+ "name": "wrong-number",
+ "version": "4.0.0",
+ "private": true,
+ "type": "module",
+ "dependencies": {
+  "@fontsource/inter": "6.0.1",
+  "@pixiv/three-vrm": "3.7.0",
+  "playwright-core": "1.66.1",
+  "three": "0.180.0",
+  "@fontsource/caveat": "6.0.1"
+ }
+}

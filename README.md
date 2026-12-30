@@ -1,22 +1,24 @@
-# Wrong Number (anime)
+# Short anime dramas, made and posted by GitHub
 
-Makes Episode 1 as a vertical 1080x1920 video of about 50 seconds. Characters, voices, sounds and phone screens are drawn and recorded by the code with free tools. No API keys or paid services.
+Every folder in `series/` is one story. GitHub Actions turns its short scripts into finished vertical videos (1080x1920) and posts one a day to Instagram. Characters, places, voices, sounds and phone screens come from the code and free tools. No paid services.
 
-## Make the video on GitHub
-Open **Actions**, choose **Make episode video**, press **Run workflow** and pick this branch. When it finishes, open the run and download `wrong-number-ep01` under **Artifacts**.
+## What happens by itself
+1. **Make whole series** starts when a new script lands in `series/`. It makes every episode in advance and keeps the videos in a draft release (see **Releases**; only the owner can see drafts).
+2. **Post daily episode** posts the next finished episode at the time in `schedule.json`, straight to Instagram, and writes it down in `posted.json`. It never skips an episode.
 
-## Make the video on a computer
-Needs Python 3.13, Node 22, ffmpeg and Google Chrome.
+## Settings
+- `schedule.json`: `on` starts or stops the daily post, `time` and `zone` set when (the workflow starts 14:07 UTC, so a much earlier time also needs a new `cron` in `post-daily.yml`), `queue` is the order of the stories.
+- Secret `INSTAGRAM_TOKEN` (Settings, Secrets and variables, Actions). To test it, run **Post daily episode** with `check`. The token renews itself every week and is kept locked in `.instagram-token.enc`.
 
-    npm ci && pip install -r requirements.txt && ./make.sh
+## Make one video on a computer
+Needs Python 3.13, Node 22 and Google Chrome: `npm ci && pip install -r requirements.txt && ./make.sh series/wrong-number/ep02.json`
 
 ## Where things are
-- `episodes/ep01.json`: shots and their times, spoken lines, captions, hooks, phone messages, sounds
-- `src/acting.mjs`: what each character does in each shot: face, hands, head, body, eyes, tears, camera
-- `web/stage.js`: named faces (`FACE`) and hand positions (`HAND`), arm movement, tears, sweat, phone, anime outlines
-- `src/edit.py`: rooms, rain, focus lines, light, captions; `python3 src/edit.py test --scale .5 --stills 5,20` saves single moments
-- `src/peek.mjs`: quick poses, for example `node src/peek.mjs out/look m2:0.5,2`
-- `assets/rooms`: the painted rooms' source pictures, made with Blender code on the earlier branches
+- `SCRIPTS.md`: how to write a story
+- `cast.json`, `rooms.json`: characters and places
+- `src/compile.py`: checks a script and times it to the spoken lines
+- `src/acting.mjs`, `web/stage.js`: moves, faces and hands; `src/edit.py`: rooms, light, effects, captions; `src/audio.py`: sounds
+- `src/store.py`, `src/post.py`: keeping and posting finished episodes
 
 ## Licences
-Characters: `assets/characters/CREDITS.md`. Voices: Kokoro (Apache 2.0). three.js and three-vrm: MIT. Inter font: SIL OFL.
+Characters: `assets/characters/CREDITS.md`. Voices: Kokoro (Apache 2.0). three.js and three-vrm: MIT. Inter and Caveat fonts: SIL OFL.

@@ -1,0 +1,25 @@
+name: Make whole series
+# Runs by itself when a new or changed script lands in series/. Makes every episode that is not ready yet and keeps it for the daily post.
+on:
+  push: { branches: [main], paths: ["series/**"] }
+  workflow_dispatch:
+    inputs:
+      again: { description: "Make every episode again, even if it is ready", type: boolean, default: false }
+permissions: { contents: write }
+concurrency: { group: make-series }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { todo: "${{ steps.p.outputs.todo }}" }
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 src/compile.py --check series/*/ep*.json
+      - id: p
+        run: echo "todo=$(python3 src/store.py todo ${{ inputs.again && '--again' || '' }})" | tee -a "$GITHUB_OUTPUT"
+        env: { GH_TOKEN: "${{ github.token }}" }
+  episode:
+    needs: plan
+    if: needs.plan.outputs.todo != '[]'
+    strategy: { fail-fast: false, matrix: { include: "${{ fromJSON(needs.plan.outputs.todo) }}" } }
+    uses: ./.github/workflows/make-episode.yml
+    with: { file: "${{ matrix.file }}", name: "${{ matrix.name }}" }

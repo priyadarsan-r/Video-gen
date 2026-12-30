@@ -1,0 +1,10 @@
+{ "mia": {"file": "AvatarSample_A.vrm", "voice": "af_heart", "about": "young woman, brown bob, cream cardigan"},
+  "leo": {"file": "HairSample_Male.vrm", "voice": "am_michael", "about": "young man, dark hair, white hoodie, blue eyes"},
+  "adam": {"file": "HairSample_Male.vrm", "voice": "am_michael", "speed": 0.9, "paint": {"Tops": "#34353f", "EyeIris": "#a8641e"}, "about": "looks exactly like leo, but charcoal hoodie and amber eyes"},
+  "dad": {"file": "Sakurada_Fumiriya.vrm", "voice": "am_onyx", "speed": 0.92, "hair": "#b9bcc2", "brow": "#8f9298", "old": 1, "paint": {"AccessoryNeck": "#7a4a3a"}, "about": "kind older man, grey hair, glasses, moustache"},
+  "ben": {"file": "Sakurada_Fumiriya.vrm", "voice": "am_puck", "paint": {"AccessoryNeck": "#2f4a66"}, "about": "young office worker, vest and tie"},
+  "jack": {"file": "AvatarSample_C.vrm", "voice": "am_fenrir", "about": "tough man, dark hair, red eyes, grey jacket; detective, rival or villain"},
+  "nora": {"file": "Darkness_Shibu.vrm", "voice": "af_bella", "about": "elegant woman, red bob, blue gothic dress; mysterious or rich"},
+  "claire": {"file": "Victoria_Rubin.vrm", "voice": "af_sarah", "about": "bright young woman, pastel blonde ponytail, white blouse"},
+  "eve": {"file": "Vita.vrm", "voice": "af_sky", "about": "android woman, white hair, glowing blue suit; science fiction"},
+  "twin": {"file": "HairSample_Male.vrm", "voice": "am_michael", "speed": 0.95, "paint": {"EyeIris": "#a8641e"}, "about": "adam dressed as leo (white hoodie); only the amber eyes give him away"} }

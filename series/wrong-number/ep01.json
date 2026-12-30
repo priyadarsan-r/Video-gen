@@ -311,7 +311,9 @@
    ],
    "msg": "Don't open the door.",
    "at": 0.35,
-   "id": "chat0"
+   "id": "chat0",
+   "who": "mia",
+   "pic": "dad"
   },
   {
    "start": 3.6,
@@ -366,7 +368,9 @@
    ],
    "msg": "That's not Leo.",
    "at": 0.25,
-   "id": "chat1"
+   "id": "chat1",
+   "who": "mia",
+   "pic": "dad"
   },
   {
    "start": 19.2,
@@ -397,7 +401,9 @@
    "type": "ringing",
    "name": "Leo",
    "sub": "Incoming video call",
-   "id": "ring"
+   "id": "ring",
+   "who": "mia",
+   "pic": "leo"
   },
   {
    "start": 32.3,
@@ -447,7 +453,15 @@
    "msg": "He has mine.",
    "msgAt": 1.1,
    "sub": "Part 2 tomorrow",
-   "id": "end"
+   "id": "end",
+   "pic": "dad"
   }
- ]
+ ],
+ "legacy": 1,
+ "portraits": [
+  "dad",
+  "leo"
+ ],
+ "bed": "rain",
+ "caption": "A dead man just texted her. Don't open the door. Wrong Number, Part 1."
 }

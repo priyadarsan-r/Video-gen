@@ -1,0 +1,28 @@
+{
+ "series": "Wrong Number",
+ "title": "Episode 6",
+ "name": "Which One",
+ "lead": "mia",
+ "caption": "Two men. One face. She gets one question.\n\nWrong Number, Part 6 of 7. Follow for the next part.\n\n#shortdrama #thriller #anime #animation #plottwist #suspense #reels",
+ "shots": [
+  {"who": "mia", "room": "study", "move": "panic", "dark": 1, "hook": "All the lights just died.", "fx": ["powerdown@0"]},
+  {"who": "mia", "room": "study", "move": "whisper", "say": "Just breathe. Just breathe.", "how": "whisper", "dark": 1, "cam": "close"},
+  {"who": "mia", "room": "study", "move": "startle", "dark": 1, "fx": ["knock@0", "hit@.6", "creak@.7"], "min": 1.6},
+  {"who": "twin", "room": "study", "move": "greet", "say": "Mia! It's me! I'm here!", "how": "loud", "label": "Leo?", "dark": 1},
+  {"who": "mia", "room": "study", "move": "relief", "say": "Leo!", "dark": 1, "cam": "close"},
+  {"who": "leo", "room": "study", "move": "shout", "say": "No! Get away from him!", "how": "loud", "label": "Leo?", "dark": 1, "fx": ["hit@0"], "hook": "Wait. Two of them?"},
+  {"who": "mia", "room": "study", "move": "recoil", "say": "Stay back! Both of you!", "how": "loud", "dark": 1, "cam": "wide"},
+  {"split": [{"who": "twin", "move": "stare"}, {"who": "leo", "move": "plead"}], "room": "study", "dark": 1, "min": 2.2, "hook": "Look at their eyes.", "fx": ["heartbeat@0:2"]},
+  {"who": "twin", "room": "study", "move": "explain", "say": "I ran all the way from the taxi.", "label": "Leo?", "dark": 1},
+  {"who": "leo", "room": "study", "move": "plead", "say": "He's lying. He took my spare clothes!", "label": "Leo?", "dark": 1, "cam": "left"},
+  {"who": "mia", "room": "study", "move": "think", "say": "Same face. Same voice.", "how": "whisper", "dark": 1},
+  {"who": "twin", "room": "study", "move": "gentle", "say": "Come here, Mia. Trust me.", "label": "Leo?", "dark": 1, "cam": "close"},
+  {"who": "leo", "room": "study", "move": "cry", "say": "Please. Don't go near him.", "label": "Leo?", "dark": 1, "cam": "right"},
+  {"chat": "Dad", "msg": "Ask what only Leo knows.", "time": "12:14", "pm": " AM", "old": [["Today", "Lights out. Now."]]},
+  {"who": "mia", "room": "study", "move": "question", "say": "What did you give me on our first anniversary?", "dark": 1, "cam": "close"},
+  {"who": "twin", "room": "study", "move": "talk", "say": "Easy. A gold necklace.", "label": "Leo?", "dark": 1, "fx": ["tick@0"]},
+  {"who": "leo", "room": "study", "move": "recoil", "label": "Leo?", "dark": 1, "min": 1.6, "fx": ["tick@0"]},
+  {"who": "mia", "room": "study", "move": "stare", "say": "And you?", "dark": 1, "hook": "Only one answer is right.", "cam": "close"},
+  {"who": "leo", "room": "study", "move": "cry", "say": "Mia, I...", "label": "Leo?", "dark": 1, "cam": "close", "fx": ["heartbeat@0:1.6"]},
+  {"end": "Which one is Leo?", "sub": "The answer is in Part 7"}
+ ] }

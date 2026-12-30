@@ -1,8 +1,11 @@
-name: Make episode video
-on: workflow_dispatch
-permissions:
-  contents: read
-# prepare (voices, phone screens) -> 10 machines draw the characters -> 6 machines edit -> one file
+name: Make one episode
+# prepare (voices, sound, phone screens) -> 6 machines draw the characters -> 3 machines edit -> one video, kept in the draft release of its series
+on:
+  workflow_call:
+    inputs:
+      file: { type: string, required: true }
+      name: { type: string, required: true }
+permissions: { contents: write }
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -16,39 +19,40 @@ jobs:
       - uses: actions/cache@v5
         with: { path: models, key: kokoro-v1.0 }
       - run: npm ci && pip install -q -r requirements.txt
-      - run: ./prep.sh
+      - run: ./prep.sh "$FILE"
+        env: { FILE: "${{ inputs.file }}" }
       - uses: actions/upload-artifact@v7
-        with: { name: layers-0, path: build, retention-days: 2 }
+        with: { name: "${{ inputs.name }}-layers-0", path: build, retention-days: 1 }
   draw:
     needs: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } }
+    timeout-minutes: 25
+    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - uses: actions/download-artifact@v8
-        with: { name: layers-0, path: build }
-      - run: node src/anime.mjs up/a --share ${{ matrix.share }}/10
+        with: { name: "${{ inputs.name }}-layers-0", path: build }
+      - run: node src/anime.mjs up/a --share ${{ matrix.share }}/6
       - uses: actions/upload-artifact@v7
-        with: { name: "layers-${{ matrix.share }}", path: up, retention-days: 2, compression-level: 0 }
+        with: { name: "${{ inputs.name }}-layers-${{ matrix.share }}", path: up, retention-days: 1, compression-level: 0 }
   edit:
     needs: draw
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6] } }
+    timeout-minutes: 25
+    strategy: { matrix: { share: [1, 2, 3] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: { python-version: "3.13" }
       - run: pip install -q numpy opencv-python-headless imageio-ffmpeg
       - uses: actions/download-artifact@v8
-        with: { pattern: "layers-*", path: build, merge-multiple: true }
-      - run: mkdir -p out && python3 src/edit.py out/ep01.mp4 --share ${{ matrix.share }}/6
+        with: { pattern: "${{ inputs.name }}-layers-*", path: build, merge-multiple: true }
+      - run: mkdir -p out && python3 src/edit.py out/ep.mp4 --share ${{ matrix.share }}/3
       - uses: actions/upload-artifact@v7
-        with: { name: "share-${{ matrix.share }}", path: out, retention-days: 2 }
+        with: { name: "${{ inputs.name }}-share-${{ matrix.share }}", path: out, retention-days: 1 }
   finish:
     needs: edit
     runs-on: ubuntu-latest
@@ -59,11 +63,13 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -q numpy opencv-python-headless imageio-ffmpeg
       - uses: actions/download-artifact@v8
-        with: { name: layers-0, path: build }
+        with: { name: "${{ inputs.name }}-layers-0", path: build }
       - uses: actions/download-artifact@v8
-        with: { pattern: "share-*", path: out, merge-multiple: true }
-      - run: python3 src/edit.py out/ep01.mp4 --join 6
+        with: { pattern: "${{ inputs.name }}-share-*", path: out, merge-multiple: true }
+      - run: python3 src/edit.py out/ep.mp4 --join 3
       - run: |
-          f=$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'); $f -hide_banner -i out/ep01.mp4 -af volumedetect -f null - 2>&1 | grep -E 'Duration|Stream|max_volume|frame='; ls -l out/ep01.mp4
+          f=$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'); $f -hide_banner -i out/ep.mp4 -af volumedetect -f null - 2>&1 | grep -E 'Duration|Stream|max_volume|frame='; ls -l out/ep.mp4
+      - run: python3 src/store.py keep "$FILE" out/ep.mp4
+        env: { FILE: "${{ inputs.file }}", GH_TOKEN: "${{ github.token }}" }
       - uses: actions/upload-artifact@v7
-        with: { name: wrong-number-ep01, path: out/ep01.mp4, if-no-files-found: error }
+        with: { name: "${{ inputs.name }}", path: out/ep.mp4, if-no-files-found: error }

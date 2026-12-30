@@ -1,0 +1,28 @@
+{
+ "series": "Wrong Number",
+ "title": "Episode 2",
+ "name": "The Chain",
+ "lead": "mia",
+ "caption": "The man at her door has a key. And he has the wrong face.\n\nWrong Number, Part 2 of 7. Follow for the next part.\n\n#shortdrama #thriller #anime #animation #plottwist #suspense #reels",
+ "shots": [
+  {"who": "mia", "room": "home_door", "move": "horror", "hook": "The lock just opened.", "fx": ["lock@.1", "creak@.5"]},
+  {"who": "mia", "room": "home", "move": "run", "say": "The chain. The chain!", "how": "loud"},
+  {"who": "adam", "room": "corridor", "move": "smirk", "say": "Mia. It's only me.", "how": "slow", "gap": 1, "fx": ["creak@0", "hit@.1"]},
+  {"who": "mia", "room": "home", "move": "shock", "say": "Leo?", "how": "whisper", "cam": "close"},
+  {"who": "adam", "room": "corridor", "move": "talk", "say": "Let me in. It's cold out here.", "gap": 1, "cam": "close"},
+  {"call": "leo", "room": "airport", "move": "shock", "selfroom": "home", "selfmove": "dread", "say": "Mia? Whose voice is that?"},
+  {"who": "mia", "room": "home", "move": "whisper", "say": "He has your face.", "how": "whisper", "phone": 1, "cam": "close"},
+  {"call": "leo", "room": "airport", "move": "recoil", "selfroom": "home", "selfmove": "question", "say": "No. He's supposed to be gone.", "how": "call_loud", "hook": "He knows who it is."},
+  {"who": "mia", "room": "home", "move": "angry", "say": "Who is supposed to be gone?", "how": "loud", "cam": "left"},
+  {"who": "adam", "room": "corridor", "move": "smirk", "say": "He never told you about me?", "how": "slow", "gap": 1, "cam": ["close", "low"], "fx": ["heartbeat@0:1.8"]},
+  {"chat": "Dad", "msg": "Run. Back stairs.", "time": "11:52", "old": [["Today", "That's not Leo."], ["", "He has mine."]]},
+  {"who": "adam", "room": "corridor", "move": "angry", "say": "Open this door!", "how": "loud", "gap": 1, "cam": "tilt", "fx": ["knock@0", "hit@.05"]},
+  {"who": "mia", "room": "home", "move": "scream", "fx": ["hit@0"]},
+  {"who": "mia", "room": "corridor", "move": "run", "say": "No, no, no!", "how": "loud", "fx": ["steps@0"], "hook": "Do not look back."},
+  {"who": "mia", "room": "corridor", "move": "search", "say": "Up or down?", "how": "whisper", "cam": "wide"},
+  {"chat": "Dad", "msg": "Up. My old room.", "time": "11:53", "old": [["Today", "Run. Back stairs."]]},
+  {"who": "mia", "room": "corridor", "move": "lookback", "fx": ["steps@.2:1.6", "heartbeat@.2:2"], "min": 2, "hook": "Someone is on the stairs."},
+  {"who": "adam", "room": "corridor", "move": "stare", "say": "Mia...", "how": "slow", "cam": ["low", "close"], "fx": ["hit@0"]},
+  {"who": "mia", "room": "corridor", "move": "horror", "cam": "close", "phone": 1},
+  {"end": "Why does he have Leo's face?", "from": "Dad", "msg": "Lock the door behind you.", "sub": "Part 3 tomorrow"}
+ ] }

@@ -4,8 +4,8 @@ from scipy.signal import butter, sosfilt, resample_poly, lfilter, fftconvolve
 from kokoro_onnx import Kokoro
 
 SR = 48000
-ep = json.load(open(sys.argv[1])); out = pathlib.Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
-models = pathlib.Path(sys.argv[3])
+ep = json.load(open("build/ep.json")); out = pathlib.Path("build"); out.mkdir(parents=True, exist_ok=True)
+models = pathlib.Path(sys.argv[1])
 kokoro = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
 rng = np.random.default_rng(7)
 

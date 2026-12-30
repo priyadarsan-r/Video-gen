@@ -1,0 +1,28 @@
+{
+ "series": "Wrong Number",
+ "title": "Episode 4",
+ "name": "Two Faces",
+ "lead": "mia",
+ "caption": "He hid his twin for three years. That was the small secret.\n\nWrong Number, Part 4 of 7. Follow for the next part.\n\n#shortdrama #thriller #anime #animation #plottwist #suspense #reels",
+ "shots": [
+  {"who": "mia", "room": "study", "move": "shock", "phone": 1, "hook": "Leo has a secret twin.", "fx": ["hit@.2"]},
+  {"call": "leo", "room": "taxi", "move": "plead", "selfroom": "study", "selfmove": "angry", "say": "Mia, I can explain."},
+  {"who": "mia", "room": "study", "move": "angry", "say": "You have a brother?", "how": "loud", "phone": 1, "cam": "close"},
+  {"call": "leo", "room": "taxi", "move": "explain", "selfroom": "study", "selfmove": "listen", "say": "Adam. My twin. The family sent him away."},
+  {"call": "leo", "room": "taxi", "move": "cry", "selfroom": "study", "selfmove": "cry", "say": "I was ashamed. I should have told you.", "cam": "close"},
+  {"who": "mia", "room": "study", "move": "cry", "say": "Three years, Leo. You lied for three years.", "cam": "right"},
+  {"chat": "Dad", "msg": "Ask him about the car.", "time": "12:02", "old": [["Today", "They are twins."]], "pm": " AM"},
+  {"who": "mia", "room": "study", "move": "think", "say": "The car?", "how": "whisper", "cam": "left"},
+  {"insert": "photo", "hook": "Her father died in that car.", "fx": ["piano@0:1.8"], "min": 2},
+  {"who": "mia", "room": "study", "move": "question", "say": "Leo. Who was driving the car that hit my dad?", "phone": 1},
+  {"call": "leo", "room": "taxi", "move": "recoil", "selfroom": "study", "selfmove": "dread", "min": 1.5, "fx": ["heartbeat@0:1.4"]},
+  {"call": "leo", "room": "taxi", "move": "cry", "selfroom": "study", "selfmove": "shock", "say": "Adam. It was Adam.", "cam": "close"},
+  {"who": "mia", "room": "study", "move": "grieve", "phone": 1, "min": 2, "fx": ["hit@.1"]},
+  {"who": "adam", "room": "corridor", "move": "explain", "say": "He's only telling you half of it.", "how": "door", "fx": ["knock@0"]},
+  {"split": [{"who": "mia", "room": "study", "move": "angry"}, {"who": "adam", "room": "corridor", "move": "stare"}], "lines": [{"who": "mia", "say": "You killed my father!", "how": "loud"}, {"who": "adam", "say": "Is that what he said?", "how": "door"}], "hook": "Only a door between them."},
+  {"who": "adam", "room": "corridor", "move": "smirk", "say": "Did he tell you who paid me?", "how": "door_dark", "cam": ["close", "low"], "fx": ["hit@0"]},
+  {"who": "mia", "room": "study", "move": "horror", "say": "Paid you?", "how": "whisper", "cam": "close"},
+  {"call": "leo", "room": "taxi", "move": "shout", "selfroom": "study", "selfmove": "recoil", "say": "Mia, don't listen to him!", "how": "call_loud"},
+  {"who": "mia", "room": "study", "move": "lookback", "cam": "wide", "phone": 1, "min": 1.6, "fx": ["thunder@.1"]},
+  {"end": "Who paid for the crash?", "from": "Dad", "msg": "Someone we trusted.", "sub": "Part 5 tomorrow"}
+ ] }

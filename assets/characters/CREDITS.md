@@ -6,3 +6,9 @@ Sample characters made with VRoid Studio (pixiv Inc.).
 - `Sakurada_Fumiriya.vrm` (Dad, recoloured by the code, with glasses and moustache added): CC0
 
 The licence of each character is also written inside its file.
+
+Added for more stories:
+- `AvatarSample_C.vrm` (Jack): same terms as AvatarSample_A
+- `Darkness_Shibu.vrm` (Nora), `Victoria_Rubin.vrm` (Claire), `Vita.vrm` (Eve): CC0
+
+Adam, the "twin" and Ben are recoloured by the code (see `cast.json`).

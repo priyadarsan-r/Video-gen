@@ -1,7 +1,7 @@
 """Build the whole soundtrack from code: rain, drone, effects and the spoken lines. Writes build/audio.wav (stereo)."""
 import json, sys, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve
-SR = 48000; ep = json.load(open(sys.argv[1])); B = sys.argv[2]; N = int(SR * ep["duration"]); rng = np.random.default_rng(3)
+SR = 48000; ep = json.load(open("build/ep.json")); B = "build"; N = int(SR * ep["duration"]); rng = np.random.default_rng(3)
 T = lambda d: np.arange(int(SR * d)) / SR
 sin = lambda f, t: np.sin(2 * np.pi * f * t)
 def flt(x, lo=None, hi=None, o=2):
@@ -44,25 +44,49 @@ def lock(_):
     for o, g in ((0, .6), (.07, 1)): t = T(.12); q = int(o * SR); x[q: q + len(t)] += g * (flt(noise(.12), 900, 7000) * np.exp(-t * 70) + sin(2100, t) * np.exp(-t * 55) * .7 + sin(190, t) * np.exp(-t * 30))
     return .85 * unit(hall(x, .7, .25))
 
+def knock(_):
+    x = np.zeros(int(1.0 * SR))
+    for o in (0, .2, .4): t = T(.2); q = int(o * SR); x[q: q + len(t)] += sin(120 + 60 * np.exp(-t * 60), t) * np.exp(-t * 28) + .35 * flt(noise(.2), 300, 1800) * np.exp(-t * 60)
+    return .8 * unit(hall(x, .5, .2))
+def steps(s):
+    x = np.zeros(int(SR * s["dur"])); p = .05; k = 0
+    while p < s["dur"] - .2: t = T(.16); q = int(p * SR); x[q: q + len(t)] += (1, .8)[k % 2] * (sin(85, t) * np.exp(-t * 40) + .4 * flt(noise(.16), 700, 4000) * np.exp(-t * 70)); p += .27; k += 1
+    return .5 * unit(hall(x, .6, .3))
+def siren(s): d = s["dur"]; t = T(d); f = 760 + 210 * np.sin(2 * np.pi * .55 * t); return .14 * unit(hall(flt(np.sin(2 * np.pi * np.cumsum(f) / SR), 300, 2200), .9, .5))[: len(t)] * np.minimum(1, np.minimum(t * 2, (d - t) * 3))
+def tick(s):
+    x = np.zeros(int(SR * s["dur"])); 
+    for i in range(int(s["dur"] * 2)): t = T(.05); q = int(i * .5 * SR); x[q: q + len(t)] += (1, .7)[i % 2] * (sin(2600, t) + sin(900, t)) * np.exp(-t * 160)
+    return .3 * unit(x)
+def powerdown(_): t = T(1.3); f = 210 * np.exp(-t * 1.9) + 25; return .7 * unit(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.exp(-t * 1.6) * .3 + sin(45, t) * np.exp(-t * 5))
+def piano(s):
+    x = np.zeros(int(SR * (s["dur"] + 1.5))); P = ((1, 1), (2, .45), (3.01, .2), (4.02, .08))
+    for i, f in enumerate([349.2, 440, 523.3, 659.3, 587.3, 523.3, 440, 392] * 6):
+        q = int(i * .42 * SR)
+        if q > SR * s["dur"]: break
+        n = note(f, 1.4, 2.2, P); m = min(len(n), len(x) - q); x[q: q + m] += n[:m]
+    return .30 * unit(hall(x, 1.6, .4))
+def traffic(s): d = s["dur"]; t = T(d); return .22 * unit(flt(noise(d), 60, 700) * (1 + .6 * sin(.33, t))) * np.minimum(1, np.minimum(t * 5, (d - t) * 5))
+def whoosh(_): t = T(.45); return .35 * unit(flt(noise(.45), 500, 5000) * np.sin(np.pi * t / .45) ** 2)
+
 fx, amb = np.zeros(N + SR * 6), np.zeros((N, 2)); t = T(ep["duration"])[:N]
 for s in ep["sfx"]: x = globals()[s["name"]](s); q = int(s["t"] * SR); m = min(len(x), len(fx) - q); fx[q: q + m] += x[:m]
 fx = fx[:N]
 # bed: rain on glass in stereo, plus a slow beating drone
 for c in (0, 1):
-    r = unit(flt(noise(ep["duration"])[:N], 500, 7000, 1)) * .10; d = np.zeros(N); at = rng.integers(0, N - 900, 1500); drop = np.exp(-np.arange(900) / 90) * np.sin(np.arange(900) * .35)
+    wet = {'rain': 1, 'quiet': 0, 'city': .25}[ep.get('bed', 'rain')]; r = unit(flt(noise(ep["duration"])[:N], 500, 7000, 1)) * .10 * max(wet, .10); d = np.zeros(N); at = rng.integers(0, N - 900, 1500); drop = np.exp(-np.arange(900) / 90) * np.sin(np.arange(900) * .35)
     for a in at: d[a: a + 900] += drop * rng.random()
-    amb[:, c] = r + .035 * d + .085 * (sin(55 + .2 * c, t) + .7 * sin(58.27, t) + .5 * sin(82.4, t)) * (.6 + .4 * sin(.07, t)) * np.minimum(1, t / 2)
+    amb[:, c] = r + .035 * d * wet + .085 * (sin(55 + .2 * c, t) + .7 * sin(58.27, t) + .5 * sin(82.4, t)) * (.6 + .4 * sin(.07, t)) * np.minimum(1, t / 2)
 g = np.ones(N); ramp = int(.35 * SR)
 def dip(a, b, lvl):
     k = np.ones(N); i, j = int(a * SR), min(int(b * SR), N); k[i:j] = lvl; k[max(i - ramp, 0): i] = np.linspace(1, lvl, ramp)[-min(i, ramp):] if i else []
     m = min(ramp, N - j); k[j: j + m] = np.linspace(lvl, 1, ramp)[:m]; return k
 if ep.get("silence"): g *= dip(*ep["silence"], .22)
 for s in ep["shots"]:
-    if s["type"] == "call": e = min(x["start"] for x in ep["shots"] if x["start"] > s["start"]); g *= dip(s["start"], e, .15)
+    if s["type"] in ("call", "call2") and s.get("room", "airport") == "airport": e = min([x["start"] for x in ep["shots"] if x["start"] > s["start"]]); g *= dip(s["start"], e, .15)
     if s["type"] == "end": g[int(s["start"] * SR):] *= .12
 vo, duck = np.zeros(N), np.ones(N)
 for l in ep["lines"]:
-    x, _ = sf.read(f"{B}/{l['id']}.wav"); q = int(l["t"] * SR); m = min(len(x), N - q); vo[q: q + m] += x[:m] * {"whisper": 0.6}.get(l["who"], 1.25); duck *= dip(l["t"], l["t"] + len(x) / SR, .5)
+    x, _ = sf.read(f"{B}/{l['id']}.wav"); q = int(l["t"] * SR); m = min(len(x), N - q); vo[q: q + m] += x[:m] * (.6 if "whisper" in (l["who"], l.get("how")) else 1.25); duck *= dip(l["t"], l["t"] + len(x) / SR, .5)
 mix = amb * (g * duck)[:, None] + (fx * (1 - .55 * (1 - duck) * 2 * .7))[:, None] * .8 + vo[:, None] * 1.5
 mix[-SR // 2:] *= np.linspace(1, 0, SR // 2)[:, None]
 sf.write(f"{B}/audio.wav", (np.tanh(mix * 1.1) * .9).astype("float32"), SR)

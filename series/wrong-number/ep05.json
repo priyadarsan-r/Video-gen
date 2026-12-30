@@ -1,0 +1,28 @@
+{
+ "series": "Wrong Number",
+ "title": "Episode 5",
+ "name": "The Drawer",
+ "lead": "mia",
+ "caption": "Her father left a name in the bottom drawer.\n\nWrong Number, Part 5 of 7. Follow for the next part.\n\n#shortdrama #thriller #anime #animation #plottwist #suspense #reels",
+ "shots": [
+  {"who": "mia", "room": "study", "move": "dread", "phone": 1, "hook": "Someone paid to kill her father.", "fx": ["thunder@.2"]},
+  {"who": "mia", "room": "study", "move": "question", "say": "Leo, was it you?", "phone": 1, "cam": "close"},
+  {"call": "leo", "room": "taxi", "move": "shock", "selfroom": "study", "selfmove": "angry", "say": "What? No! Never!", "how": "call_loud"},
+  {"call": "leo", "room": "taxi", "move": "explain", "selfroom": "study", "selfmove": "listen", "say": "Adam wanted money that night. I said no."},
+  {"call": "leo", "room": "taxi", "move": "cry", "selfroom": "study", "selfmove": "cry", "say": "If I had said yes, he would be alive.", "cam": "close", "fx": ["piano@0:2.4"]},
+  {"who": "mia", "room": "study", "move": "cry", "say": "Then who paid him?", "cam": "right"},
+  {"who": "adam", "room": "corridor", "move": "think", "say": "Bottom drawer, Mia. Your dad kept proof.", "how": "door"},
+  {"who": "mia", "room": "study", "move": "search", "fx": ["creak@.2"], "min": 1.6, "cam": "wide"},
+  {"note": "If I disappear, it was Jack.", "by": "Dad", "hook": "The name in the drawer.", "fx": ["hit@.1"]},
+  {"who": "mia", "room": "study", "move": "shock", "say": "Jack? Dad's best friend?", "cam": "close"},
+  {"who": "jack", "room": "street", "move": "smirk", "say": "Adam. Do you have it yet?", "phone": 1, "hook": "Meet the man who paid.", "fx": ["traffic@0"]},
+  {"who": "adam", "room": "corridor", "move": "whisper", "say": "Not yet. She's still inside.", "how": "whisper", "phone": 1},
+  {"who": "mia", "room": "study", "move": "horror", "say": "He works for him.", "how": "whisper"},
+  {"who": "jack", "room": "street", "move": "angry", "say": "Then break the door.", "how": "slow", "phone": 1, "cam": ["close", "low"], "fx": ["traffic@0"]},
+  {"who": "mia", "room": "study", "move": "panic", "fx": ["knock@0", "knock@.7"], "cam": "close", "min": 1.5},
+  {"chat": "Dad", "msg": "Look out of the window.", "time": "12:09", "pm": " AM", "old": [["Today", "Someone we trusted."]]},
+  {"who": "mia", "room": "home_window", "move": "listen", "say": "There's someone down there.", "how": "whisper", "phone": 1},
+  {"who": "dad", "room": "street", "move": "stand", "cam": "wide", "min": 2.2, "hook": "Look under the lamp.", "fx": ["piano@0:2"]},
+  {"who": "mia", "room": "home_window", "move": "happycry", "say": "Dad?", "how": "whisper", "cam": "close", "min": 2},
+  {"end": "Is he alive?", "from": "Dad", "msg": "Lights out. Now.", "sub": "Part 6 tomorrow"}
+ ] }
