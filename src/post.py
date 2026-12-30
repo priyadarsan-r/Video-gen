@@ -25,6 +25,7 @@ def crypt(data, on):   # the renewed token is kept in this repository, locked wi
     r = subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-pbkdf2', '-iter', '600000', '-a', '-A', '-salt', '-pass', 'env:INSTAGRAM_TOKEN', *([] if on else ['-d'])], input=data.encode(), capture_output=True); return r.stdout.decode() if r.returncode == 0 else None
 def token():
     global TOKEN; TOKEN = SECRET; made = None
+    if SECRET.startswith('EAA'): return False      # Facebook tokens cannot be renewed from here
     if ENC.exists():
         made, locked = ENC.read_text().split('\n')[:2]; t = crypt(locked, False)
         if t and t.startswith('IG'): TOKEN = t; print(f'::add-mask::{t}')
@@ -81,24 +82,14 @@ def publish(me, urls, caption):
             if ig('GET', f'{VER}/{c}', fields='status_code')['status_code'] == 'PUBLISHED': return 'posted'
             raise SystemExit(f'Instagram did not publish it: {e}')
     raise SystemExit(f'Instagram did not take the video: {why}')
-def accounts():      # the Instagram accounts a Facebook token can reach, by id
-    A = {}; F = 'id,username'
-    def ask(why, f):
-        try: r = f(); print('Looked through', why + ':', len(r), 'found'); return r
-        except (Refused, KeyError) as e: print('Looked through', why + ':', 'refused:', e); return []
-    for x in ask('pages', lambda: ig('GET', f'{VER}/me/accounts', fields='instagram_business_account{id,username}')['data']) + ask('assigned pages', lambda: ig('GET', f'{VER}/me/assigned_pages', fields='instagram_business_account{id,username}')['data']):
-        if x.get('instagram_business_account'): A[x['instagram_business_account']['id']] = x['instagram_business_account'].get('username', '')
-    if not A:
-        for x in ask('ad accounts', lambda: ig('GET', f'{VER}/me/adaccounts', fields='id', limit=25)['data']):
-            for y in ask('their Instagram accounts', lambda: ig('GET', f'{VER}/{x["id"]}/connected_instagram_accounts', fields=F)['data']): A[y['id']] = y.get('username', '')
-    return A
-def facebook():
-    global API, TOKEN; API, TOKEN = 'https://graph.facebook.com', SECRET; A = accounts(); print('Facebook token reaches', len(A), 'Instagram accounts:', [n[:2] + '*' * max(0, len(n) - 2) for n in A.values()])
 def whoami():
-    try: return ig('GET', f'{VER}/me', fields='user_id,username,account_type')
-    except Refused as e:
-        if SECRET.startswith('EAA'): facebook()
-        raise SystemExit(f'::error::Instagram did not accept the saved token: {e}. What is saved looks like {kind(SECRET)}.')
+    global API, TOKEN
+    try:
+        if not SECRET.startswith('EAA'): return ig('GET', f'{VER}/me', fields='user_id,username,account_type')
+        me = ''.join(os.environ.get('INSTAGRAM_ACCOUNT_ID', '').split())      # a Facebook token works too, but it has to be told which Instagram account to use
+        if not me.isdigit(): raise SystemExit('::error::This is a Facebook token, so INSTAGRAM_ACCOUNT_ID is needed as a second secret: the number of the Instagram account, usually starting with 1784.')
+        API, TOKEN = 'https://graph.facebook.com', SECRET; u = ig('GET', f'{VER}/{me}', fields='username')['username']; print('Account:', u[:3] + '*' * max(0, len(u) - 3)); return dict(user_id=me)
+    except Refused as e: raise SystemExit(f'::error::Instagram did not accept the saved token: {e}. What is saved looks like {kind(SECRET)}.')
 def main(do):
     S, P = json.load(open('schedule.json')), json.load(open('posted.json')); now = lambda: dt.datetime.now(zoneinfo.ZoneInfo(S['zone'])); today = str(now().date())
     if do == 'daily' and not S['on']: print('Daily posting is switched off in schedule.json'); return

@@ -17,4 +17,4 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 src/post.py ${{ github.event_name == 'schedule' && 'daily' || inputs.do }}
-        env: { GH_TOKEN: "${{ github.token }}", INSTAGRAM_TOKEN: "${{ secrets.INSTAGRAM_TOKEN }}" }
+        env: { GH_TOKEN: "${{ github.token }}", INSTAGRAM_TOKEN: "${{ secrets.INSTAGRAM_TOKEN }}", INSTAGRAM_ACCOUNT_ID: "${{ secrets.INSTAGRAM_ACCOUNT_ID }}" }
