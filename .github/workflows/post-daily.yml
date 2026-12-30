@@ -1,13 +1,13 @@
 name: Post daily episode
-# Every day at the time in schedule.json (20:00 India time) one finished episode goes to Instagram. The first start is early because GitHub can start late;
+# Every day at the time in schedule.json (20:30 India time) one finished episode goes to Instagram. The first start is early because GitHub can start late;
 # the second start only does something if the first one failed.
 on:
   schedule:
-    - cron: "7 14 * * *"
-    - cron: "17 15 * * *"
+    - cron: "37 14 * * *"
+    - cron: "47 15 * * *"
   workflow_dispatch:
     inputs:
-      do: { description: "check = test the Instagram connection, post = post the next episode now", type: choice, options: [check, post], default: check }
+      do: { description: "check = test the Instagram connection, post = post the next episode now, daily = wait for the set time and post once", type: choice, options: [check, post, daily], default: check }
 permissions: { contents: write }
 concurrency: { group: post-daily }
 jobs:

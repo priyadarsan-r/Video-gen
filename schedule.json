@@ -1,1 +1,1 @@
-{ "on": false, "time": "20:00", "zone": "Asia/Kolkata", "queue": ["wrong-number"] }
+{ "on": true, "time": "20:30", "zone": "Asia/Kolkata", "queue": ["wrong-number"] }

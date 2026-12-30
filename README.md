@@ -7,7 +7,7 @@ Every folder in `series/` is one story. GitHub Actions turns its short scripts i
 2. **Post daily episode** posts the next finished episode at the time in `schedule.json`, straight to Instagram, and writes it down in `posted.json`. It never skips an episode.
 
 ## Settings
-- `schedule.json`: `on` starts or stops the daily post, `time` and `zone` set when (the workflow starts 14:07 UTC, so a much earlier time also needs a new `cron` in `post-daily.yml`), `queue` is the order of the stories.
+- `schedule.json`: `on` starts or stops the daily post, `time` and `zone` set when (the workflow starts 14:37 UTC, so a much earlier time also needs a new `cron` in `post-daily.yml`), `queue` is the order of the stories.
 - Secret `INSTAGRAM_TOKEN` (Settings, Secrets and variables, Actions). To test it, run **Post daily episode** with `check`. The token renews itself every week and is kept locked in `.instagram-token.enc`.
 
 ## Make one video on a computer
