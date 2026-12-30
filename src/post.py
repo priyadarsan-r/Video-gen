@@ -81,11 +81,19 @@ def publish(me, urls, caption):
             if ig('GET', f'{VER}/{c}', fields='status_code')['status_code'] == 'PUBLISHED': return 'posted'
             raise SystemExit(f'Instagram did not publish it: {e}')
     raise SystemExit(f'Instagram did not take the video: {why}')
-def facebook():      # only for the connection test: what a Facebook token could do
-    global API, TOKEN; API, TOKEN = 'https://graph.facebook.com', SECRET
-    for what, f in dict(permissions=lambda: sorted(x['permission'] for x in ig('GET', f'{VER}/me/permissions')['data'] if x['status'] == 'granted'), valid_for_hours=lambda: (lambda e: 'no end' if not e else round((e - time.time()) / 3600, 1))(ig('GET', f'{VER}/debug_token', input_token=SECRET)['data'].get('expires_at', 0)), pages_with_instagram=lambda: '%d of %d' % (lambda P: (sum('instagram_business_account' in x for x in P), len(P)))(ig('GET', f'{VER}/me/accounts', fields='instagram_business_account')['data'])).items():
-        try: print('Facebook token,', what + ':', f())
-        except (Refused, KeyError) as e: print('Facebook token,', what + ':', 'refused:', e)
+def accounts():      # the Instagram accounts a Facebook token can reach, by id
+    A = {}; F = 'id,username'
+    def ask(why, f):
+        try: r = f(); print('Looked through', why + ':', len(r), 'found'); return r
+        except (Refused, KeyError) as e: print('Looked through', why + ':', 'refused:', e); return []
+    for x in ask('pages', lambda: ig('GET', f'{VER}/me/accounts', fields='instagram_business_account{id,username}')['data']) + ask('assigned pages', lambda: ig('GET', f'{VER}/me/assigned_pages', fields='instagram_business_account{id,username}')['data']):
+        if x.get('instagram_business_account'): A[x['instagram_business_account']['id']] = x['instagram_business_account'].get('username', '')
+    if not A:
+        for x in ask('ad accounts', lambda: ig('GET', f'{VER}/me/adaccounts', fields='id', limit=25)['data']):
+            for y in ask('their Instagram accounts', lambda: ig('GET', f'{VER}/{x["id"]}/connected_instagram_accounts', fields=F)['data']): A[y['id']] = y.get('username', '')
+    return A
+def facebook():
+    global API, TOKEN; API, TOKEN = 'https://graph.facebook.com', SECRET; A = accounts(); print('Facebook token reaches', len(A), 'Instagram accounts:', [n[:2] + '*' * max(0, len(n) - 2) for n in A.values()])
 def whoami():
     try: return ig('GET', f'{VER}/me', fields='user_id,username,account_type')
     except Refused as e:
