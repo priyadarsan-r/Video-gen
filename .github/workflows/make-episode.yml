@@ -2,7 +2,7 @@ name: Make episode video
 on: workflow_dispatch
 permissions:
   contents: read
-# prepare (voices, pictures) -> 16 machines draw at the same time -> 4 machines edit -> one file. About 10 minutes.
+# prepare (voices, pictures) -> 19 machines draw at the same time -> 4 machines edit -> one file. About 10 minutes.
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -24,7 +24,7 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] } }
+    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -33,7 +33,7 @@ jobs:
       - run: pip install -q bpy==5.3.1 numpy opencv-python-headless
       - uses: actions/download-artifact@v8
         with: { name: layers-0, path: build }
-      - run: SHARD=${{ matrix.share }}/16 ./render.sh
+      - run: SHARD=${{ matrix.share }}/19 ./render.sh
       - run: mkdir -p up && cp -r build/f up/f && { [ ! -f build/screen.json ] || cp build/screen.json up/; }
       - uses: actions/upload-artifact@v7
         with: { name: "layers-${{ matrix.share }}", path: up, retention-days: 2 }
@@ -66,5 +66,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { pattern: "share-*", path: out, merge-multiple: true }
       - run: python3 src/edit.py out/ep01.mp4 --join 4
+      - run: |
+          f=$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'); $f -hide_banner -i out/ep01.mp4 -af volumedetect -f null - 2>&1 | grep -E 'Duration|Stream|max_volume|frame='; ls -l out/ep01.mp4
       - uses: actions/upload-artifact@v7
         with: { name: wrong-number-ep01, path: out/ep01.mp4, if-no-files-found: error }

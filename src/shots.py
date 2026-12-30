@@ -55,7 +55,7 @@ def render(cam, upd, dur, path):
 def closeup(name):
     """Two layers that share one camera: the set (plate, or its moving part) and the person. --layer picks which."""
     d = CLOSE[name]; start(); bg = a.layer == 'set'; H = None
-    if bg: h = CAST['mia'](); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012; start(); h = None; H = Hall(DAD, feet=False, dim=1.5) if d['set'] != 'room' else Room()
+    if bg: h = CAST['mia'](); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012; start(); h = None; H = Hall(DAD, feet=False, dim=2.3) if d['set'] != 'room' else Room()
     else: h = CAST['mia'](); EZ, EY = h.J['eye.L'].z, -h.J['eye.L'].y + .012     # her eye height, and how far her eyes sit in front of her feet
     ez = EZ; zf = ez - .066 + d.get('zoff', 0); D_ = d['dist'] * 1.06; glow_ = None; Lp = Vector((.398, .014, 1.06)); put = lambda *k: place(h, *k) if h else None; w = bpy.context.scene.world.node_tree.nodes['Background'].inputs[0]
     if d['set'] == 'hall':   # she faces the door; the camera is where the door is
@@ -71,6 +71,7 @@ def closeup(name):
     if bg:
         for o in list(s.objects):
             if o.type == 'LIGHT' and o is glow_: o.data.energy = 1e-4
+            if o.type == 'LIGHT' and o.data.type == 'AREA' and d['set'] == 'room': o.visible_glossy = o.visible_transmission = False     # no lamp reflected in the window
         still(f'{a.out}/plate.png')
         if name == 's15':   # only the patch around the lock changes
             from bpy_extras.object_utils import world_to_camera_view as wv
@@ -95,8 +96,10 @@ def hallway():
     [setattr(o, 'hide_render', o in feet) for o in feet + full]; [setattr(o, 'hide_render', True) for o in H.feet]; H.bulb.hide_render = False; still(f'{a.out}/hall_empty.png')
 def latch(close=False):
     start(); H = Hall(DAD, feet=False, dim=1.3, leak=.6); p = H.lockpos; light('AREA', (-.35, -.8, 1.75), 5.5, (1, .70, .42), .2, p); light('AREA', (.55, -.7, 1.0), 1.4, (.42, .6, 1), .3, p)
-    if close: cam = camera(p + Vector((-.045, -.40, .035)), p + Vector((0, 0, .0)), 58, p + Vector((0, -.02, 0)), 3.5); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads); return render(cam, lambda t: setattr(H.turn, 'rotation_euler', (0, key([(0, .55), (1.4, 1.2), (1.75, 1.25), (1.88, math.pi / 2)], t), 0)), 2.1, a.out)
+    if close: cam = camera(p + Vector((-.045, -.40, .035)), p + Vector((0, 0, .0)), 58, p + Vector((0, -.02, 0)), 3.5); setup(a.w, a.w * 16 // 9, a.n, .45, a.threads); return render(cam, lambda t: setattr(H.turn, 'rotation_euler', (0, key([(0, .55), (1.4, 1.2), (1.75, 1.25), (1.88, math.pi / 2)], t), 0)), 2.1, a.out)
     h = CAST['mia'](); reach(h); bpy.context.view_layer.update(); tip = h.arm.matrix_world @ h.arm.pose.bones['finger2-3.R'].tail; want = p + Vector((.012, -.034, -.004)); off = want - tip; cam = camera(p + Vector((-.27, -.44, .13)), p + Vector((.035, 0, -.015)), 44, p + Vector((0, -.03, 0)), 3.0); setup(a.w, a.w * 16 // 9, a.n, 1.0, a.threads)
+    for o in D.objects:     # only her hand is seen: skip the rest
+        if any(q in o.name for q in ('hair', 'eye', 'stud', 'legs')): o.hide_render = True
     def upd(t): k = key([(0.3, 0), (3.0, 1), (3.45, 1), (3.75, .72)], t); h.arm.location = off + Vector((.22, -.20, -.16)) * (1 - k) + Vector((.0015 * wob(t * 4), .001 * wob(t * 5, 2), .0015 * wob(t * 4.4, 4)))
     render(cam, upd, 4.0, a.out)
 def reach(h):
