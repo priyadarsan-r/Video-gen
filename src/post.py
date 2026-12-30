@@ -4,7 +4,15 @@ post.py post    posts the next episode now
 post.py check   only tests the connection and shows what comes next"""
 import datetime as dt, json, os, pathlib, subprocess, sys, time, urllib.error, urllib.parse, urllib.request, zoneinfo
 import store
-API = 'https://graph.instagram.com'; VER = 'v25.0'; ENC = pathlib.Path('.instagram-token.enc'); SECRET = os.environ.get('INSTAGRAM_TOKEN', '').strip()
+API = 'https://graph.instagram.com'; VER = 'v25.0'; ENC = pathlib.Path('.instagram-token.enc'); SECRET = ''.join(os.environ.get('INSTAGRAM_TOKEN', '').split()).strip('"\'<>').removeprefix('INSTAGRAM_TOKEN=').strip('"\'')
+def kind(t):   # says what sort of value was saved, without showing any of it
+    if t.startswith('IG'): return 'an Instagram token' + ('' if len(t) > 100 else ', but it looks cut off')
+    if t.startswith('EAA'): return 'a Facebook token, not an Instagram one'
+    if t.isdigit(): return 'a number, such as an app ID or account ID'
+    if len(t) == 32 and all(c in '0123456789abcdef' for c in t): return 'an app secret, not a token'
+    if t.startswith('http'): return 'a web address'
+    if '@' in t: return 'an email address or username'
+    return 'something shorter than a token' if len(t) < 60 else 'an unknown kind of text'
 class Refused(Exception): pass
 def ig(method, path, **q):
     d = urllib.parse.urlencode({**q, 'access_token': TOKEN}); url = f'{API}/{path}'
@@ -73,6 +81,9 @@ def publish(me, urls, caption):
             if ig('GET', f'{VER}/{c}', fields='status_code')['status_code'] == 'PUBLISHED': return 'posted'
             raise SystemExit(f'Instagram did not publish it: {e}')
     raise SystemExit(f'Instagram did not take the video: {why}')
+def whoami():
+    try: return ig('GET', f'{VER}/me', fields='user_id,username,account_type')
+    except Refused as e: raise SystemExit(f'::error::Instagram did not accept the saved token: {e}. What is saved looks like {kind(SECRET)}.')
 def main(do):
     S, P = json.load(open('schedule.json')), json.load(open('posted.json')); now = lambda: dt.datetime.now(zoneinfo.ZoneInfo(S['zone'])); today = str(now().date())
     if do == 'daily' and not S['on']: print('Daily posting is switched off in schedule.json'); return
@@ -80,7 +91,7 @@ def main(do):
     n = upcoming(S, P); print('Next:', f'{n[0]} {n[1]}, {n[2].get("name", n[2]["title"])}' if n else 'nothing is ready')
     if not SECRET:
         print('::warning::INSTAGRAM_TOKEN is missing, so nothing was posted. Add it in Settings, Secrets and variables, Actions.'); sys.exit(do != 'daily')
-    fresh = token(); me = ig('GET', f'{VER}/me', fields='user_id,username,account_type'); print('Connected to Instagram as a', me.get('account_type', 'professional'), 'account')
+    fresh = token(); me = whoami(); print('Connected to Instagram as a', me.get('account_type', 'professional'), 'account')
     if do == 'check': fresh and save('Renew the Instagram token'); return
     if not n: fresh and save('Renew the Instagram token'); raise SystemExit('There is no finished episode to post')
     if do == 'daily':
