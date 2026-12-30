@@ -4,7 +4,7 @@
   "dad": {"file": "Sakurada_Fumiriya.vrm", "voice": "am_onyx", "speed": 0.92, "hair": "#b9bcc2", "brow": "#8f9298", "old": 1, "paint": {"AccessoryNeck": "#7a4a3a"}, "about": "kind older man, grey hair, glasses, moustache"},
   "ben": {"file": "Sakurada_Fumiriya.vrm", "voice": "am_puck", "paint": {"AccessoryNeck": "#2f4a66"}, "about": "young office worker, vest and tie"},
   "jack": {"file": "AvatarSample_C.vrm", "voice": "am_fenrir", "about": "tough man, dark hair, red eyes, grey jacket; detective, rival or villain"},
-  "nora": {"file": "Darkness_Shibu.vrm", "voice": "af_bella", "about": "elegant woman, red bob, blue gothic dress; mysterious or rich"},
-  "claire": {"file": "Victoria_Rubin.vrm", "voice": "af_sarah", "about": "bright young woman, pastel blonde ponytail, white blouse"},
-  "eve": {"file": "Vita.vrm", "voice": "af_sky", "about": "android woman, white hair, glowing blue suit; science fiction"},
-  "twin": {"file": "HairSample_Male.vrm", "voice": "am_michael", "speed": 0.95, "paint": {"EyeIris": "#a8641e"}, "about": "adam dressed as leo (white hoodie); only the amber eyes give him away"} }
+  "nora": {"file": "Darkness_Shibu.vrm", "voice": "af_bella", "about": "elegant woman, red bob, blue gothic dress; mysterious, rich or a lead", "out": 0.05, "eye": -0.6},
+  "twin": {"file": "HairSample_Male.vrm", "voice": "am_michael", "speed": 0.95, "paint": {"EyeIris": "#a8641e"}, "about": "adam dressed as leo (white hoodie); only the amber eyes give him away"},
+  "lena": {"file": "AvatarSample_A.vrm", "voice": "af_sarah", "hair": "#4b4f63", "brow": "#3a3d4d", "paint": {"Tops": "#7f9fb8", "EyeIris": "#3f9a6a"}, "about": "young woman, black bob, blue cardigan, green eyes; friend, sister or lead"},
+  "max": {"file": "AvatarSample_C.vrm", "voice": "am_eric", "hair": "#c9a26a", "brow": "#8a6a3c", "paint": {"EyeIris": "#3f78c0"}, "about": "tall man, dark brown hair, blue eyes, grey jacket; hero, driver or pilot"} }

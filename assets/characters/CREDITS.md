@@ -9,6 +9,6 @@ The licence of each character is also written inside its file.
 
 Added for more stories:
 - `AvatarSample_C.vrm` (Jack): same terms as AvatarSample_A
-- `Darkness_Shibu.vrm` (Nora), `Victoria_Rubin.vrm` (Claire), `Vita.vrm` (Eve): CC0
+- `Darkness_Shibu.vrm` (Nora): CC0
 
-Adam, the "twin" and Ben are recoloured by the code (see `cast.json`).
+Adam, the "twin", Ben, Lena and Max are recoloured by the code (see `cast.json`).
