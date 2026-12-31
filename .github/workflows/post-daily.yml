@@ -1,19 +1,19 @@
 name: Post daily episode
-# Every day at the time in schedule.json (20:30 India time) one finished episode goes to Instagram. The first start is early because GitHub can start late;
-# the second start only does something if the first one failed.
+# Every day at the time in schedule.json (20:30 India time, 15:00 UTC) one finished episode goes to Instagram.
+# GitHub often starts scheduled runs late, sometimes by 6 hours. So there are many starts: the first one that begins within 5.5 hours before
+# the set time waits for it, and the others stop after a few seconds. src/post.py never posts at any other time.
 on:
   schedule:
-    - cron: "37 14 * * *"
-    - cron: "47 15 * * *"
+    - cron: "23 5-14 * * *"
+    - cron: "7 15 * * *"
   workflow_dispatch:
     inputs:
       do: { description: "check = test the Instagram connection, post = post the next episode now, daily = wait for the set time and post once", type: choice, options: [check, post, daily], default: check }
-permissions: { contents: write }
-concurrency: { group: post-daily }
+permissions: { contents: write, actions: read }
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v7
       - run: python3 src/post.py ${{ github.event_name == 'schedule' && 'daily' || inputs.do }}

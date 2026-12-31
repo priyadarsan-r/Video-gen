@@ -90,10 +90,23 @@ def whoami():
         if not me.isdigit(): raise SystemExit('::error::This is a Facebook token, so INSTAGRAM_ACCOUNT_ID is needed as a second secret: the number of the Instagram account, usually starting with 1784.')
         API, TOKEN = 'https://graph.facebook.com', SECRET; u = ig('GET', f'{VER}/{me}', fields='username')['username']; print('Account:', u[:3] + '*' * max(0, len(u) - 3)); return dict(user_id=me)
     except Refused as e: raise SystemExit(f'::error::Instagram did not accept the saved token: {e}. What is saved looks like {kind(SECRET)}.')
+EARLY, LATE = 5.5, 1.5      # hours: how long before the set time a run may wait for it, and how long after it a post may still go out
+def wait(S, now):
+    """GitHub can start a run hours late, even after midnight. So the clock decides, not the start: post at the set time or not at all."""
+    h, m = map(int, S['time'].split(':')); w = (now().replace(hour=h, minute=m, second=0, microsecond=0) - now()).total_seconds()
+    if w > EARLY * 3600 or w < -LATE * 3600: print(f'It is {now():%H:%M}, too far from {S["time"]}, so nothing is posted'); return False
+    if w > 0:
+        others = [r for r in store.gh(f'repos/{store.REPO}/actions/workflows/post-daily.yml/runs?status=in_progress&event=schedule')['workflow_runs'] if str(r['id']) != os.environ.get('GITHUB_RUN_ID')]
+        if others: print('Another run is waiting already'); return False
+        print(f'Waiting {w / 60:.0f} minutes, until {S["time"]}', flush=True); time.sleep(w); subprocess.run(['git', 'pull', '-q', '--ff-only'], check=True)
+    return True
 def main(do):
-    S, P = json.load(open('schedule.json')), json.load(open('posted.json')); now = lambda: dt.datetime.now(zoneinfo.ZoneInfo(S['zone'])); today = str(now().date())
+    load = lambda: (json.load(open('schedule.json')), json.load(open('posted.json'))); S, P = load(); now = lambda: dt.datetime.now(zoneinfo.ZoneInfo(S['zone'])); today = str(now().date()); over = lambda: any(x.get('slot', x['date']) == today for x in P['posts'])
+    if do == 'daily' and S['on'] and not over():
+        if not wait(S, now): return
+        S, P = load()      # settings may have changed while waiting
     if do == 'daily' and not S['on']: print('Daily posting is switched off in schedule.json'); return
-    if do == 'daily' and P['posts'] and P['posts'][-1]['date'] == today: print('Today is done already'); return
+    if do == 'daily' and over(): print('Today is done already'); return
     n = upcoming(S, P); print('Next:', f'{n[0]} {n[1]}, {n[2].get("name", n[2]["title"])}' if n else 'nothing is ready')
     if not SECRET:
         print('::warning::INSTAGRAM_TOKEN is missing, so nothing was posted. Add it in Settings, Secrets and variables, Actions.'); sys.exit(do != 'daily')
@@ -103,8 +116,5 @@ def main(do):
         except Refused as e: print('Last post could not be read:', e)
     if do == 'check': fresh and save('Renew the Instagram token'); return
     if not n: fresh and save('Renew the Instagram token'); raise SystemExit('There is no finished episode to post')
-    if do == 'daily':
-        h, m = map(int, S['time'].split(':')); w = (now().replace(hour=h, minute=m, second=0) - now()).total_seconds()
-        if 0 < w < 2700: print(f'Waiting {w / 60:.0f} minutes, until {S["time"]}', flush=True); time.sleep(w)
     s, e, d, a = n; i = publish(me['user_id'], public(a, f'{s}-{e}-{today}.mp4'), d['caption']); P['posts'].append(dict(series=s, episode=e, date=today, id=i)); json.dump(P, open('posted.json', 'w'), indent=1); save(f'Posted {s} {e}'); print('Posted', s, e)
 if __name__ == '__main__': main(sys.argv[1])
