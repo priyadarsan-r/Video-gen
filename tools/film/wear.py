@@ -61,7 +61,7 @@ J1 = lambda n, j: np.repeat(np.eye(len(JN))[JN.index(j)][None], n, 0)
 def orient(v, F): n = normals(v, F); c = v.mean(0); return F if ((v - c) * n).sum() > 0 else [f[::-1] for f in F]
 def wear(n, c, b, k):
     R, P = b['R'], b['P']; B = R['body']; V, F, W = B['v'], [np.asarray(f) for f in B['f']], B['W']; rain = c['base'] == 'mia'; A = JN.index; W = W.copy(); xb = (abs(V[:, 0]) > .25) & (W[:, A('head')] > .02); W[xb] = W[~xb][cKDTree(V[~xb]).query(V[xb])[1]]; armc = [A(s + q) for s in ('left', 'right') for q in ('UpperArm', 'LowerArm', 'Hand')] + [i for i, q in enumerate(JN) if any(t in q for t in ('Index', 'Middle', 'Ring', 'Little', 'Thumb'))]; arm = W[:, armc].sum(1); hx = abs(P['leftHand'][0]); ny = P['neck'][1]; hy = P['hips'][1]
-    sk = lambda nm, FF: (lambda q: k.mesh(nm, q[0], q[1], q[2], np.full((sum(len(f) for f in q[1]), 2), .004), mat='skin', o=dict(oil=.8), col=np.zeros((len(q[0]), 3)), tex='skin'))(sub(V, FF, W))
+    sk = lambda nm, FF: (lambda q: k.mesh(nm, q[0], q[1], q[2], np.full((sum(len(f) for f in q[1]), 2), .004), mat='skin', o=dict(oil=.8), col=np.zeros((len(q[0]), 3)), tex='skin'))(sub(V, FF, W_ if nm == 'bust' else W))
     sk('hands', [f for f in F if abs(V[f, 0]).min() > hx - .035 and V[f, 1].min() > hy + .1])
     st = dict(mia=(.013, .012, 14), nora=(.0045, .004, 5), leo=(.014, .013, 12), dad=(.011, .011, 12))[n]; fy, by = dict(mia=(-.045, -.010), nora=(-.075, -.030), leo=(-.040, -.004), dad=(-.030, .004))[n]; z0, z1 = V[abs(V[:, 1] - ny) < .03][:, 2].min(), V[abs(V[:, 1] - ny) < .03][:, 2].max()
     zc = (z0 + z1) / 2; rx, rf, rb, dep = dict(mia=(.072, .095, .060, .052), nora=(.094, .135, .070, .078), leo=(.088, .110, .066, .062), dad=(.080, .100, .062, .050))[n]
@@ -69,7 +69,12 @@ def wear(n, c, b, k):
     N0 = normals(V, F); keep = [f for f in F if abs(V[f, 0]).max() < hx - .012 and V[f, 1].min() > hy - .03 and nl(V[f].mean(0)) > 0 and W[f][:, A('hips')].max() < .98]
     hv = R['head']['v']; he = hv[[i for l in loops([np.asarray(f) for f in R['head']['f']]) for i in l]]; he = he[he[:, 1] < ny + .06]; dd, ii = cKDTree(he).query(V); m = (dd < .012) & (V[:, 1] > ny - .05); V = np.where((m & rain)[:, None], he[ii], V)
     dn = ss(.000, .020, nl(V))[:, None] * (.010 if rain else .016); V0 = V; V = V - N0 * dn      # skin sinks under the cloth
-    sk('bust', [f for f in F if nl(V[f].mean(0)) < .022 and V[f, 1].min() > ny - .19 and V[f, 1].max() < ny + .03])
+    Fb = [f for f in F if nl(V[f].mean(0)) < .022 and V[f, 1].min() > ny - .19 and V[f, 1].max() < ny + .03]
+    if rain:      # the neck skin continues a little way up under the edge of the head
+        lp = max(loops(Fb), key=lambda l: V[l][:, 1].mean() * (len(l) > 20)); ce = V[lp].mean(0); pr_ = V[lp]; o_ = pr_ - ce; o_[:, 1] = 0; o_ /= np.linalg.norm(o_, axis=1, keepdims=True); m_ = len(lp); R1 = pr_ - o_ * .0012 + [0, .003, 0]; R2 = pr_ - o_ * .0080 + [0, .012, 0]; nb = len(V); V = np.concatenate([V, R1, R2]); W_ = np.concatenate([W, W[lp], W[lp]])
+        for a0, b0 in ((np.array(lp), nb + np.arange(m_)), (nb + np.arange(m_), nb + m_ + np.arange(m_))): Fb += [np.array([a0[(q + 1) % m_], a0[q], b0[q], b0[(q + 1) % m_]]) for q in range(m_)]
+    else: W_ = W
+    W0 = W; W = W_; sk('bust', Fb); W = W0
     V = V0; v, G, w, nn, a = sub(V, keep, W, N0, arm); v = v + nn * (st[0] * (1 - a) + st[1] * a)[:, None]; v = smooth(v, G, st[2]); 
     if rain: v, G, w2 = subdiv(v, G, np.column_stack([w, a])); w, a = w2[:, :-1], w2[:, -1]
     for l in [l for l in loops(G) if len(l) > 12 and v[l][:, 1].mean() > hy + .1]:      # clean edges
