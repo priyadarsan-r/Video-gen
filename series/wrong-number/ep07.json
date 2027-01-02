@@ -29,5 +29,5 @@
   {"who": "mia", "room": "home", "move": "laugh", "min": 1.5},
   {"chat": "Unknown", "msg": "Nice reunion. Check the basement.", "time": "12:30", "pm": " AM", "seen": "online", "old": [], "fx": ["hit@.3"]},
   {"who": "mia", "room": "home", "move": "dread", "phone": 1, "cam": "close", "min": 1.5},
-  {"end": "Who sent that?", "sub": "A new story starts tomorrow"}
+  {"end": "Who sent that?", "sub": "The answer starts tomorrow"}
  ] }
