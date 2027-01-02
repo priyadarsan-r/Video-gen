@@ -4,7 +4,7 @@ name: Post daily episode
 # the set time waits for it, and the others stop after a few seconds. src/post.py never posts at any other time.
 on:
   schedule:
-    - cron: "23 5-14 * * *"
+    - cron: "3,23,43 5-14 * * *"
     - cron: "7 15 * * *"
   workflow_dispatch:
     inputs:

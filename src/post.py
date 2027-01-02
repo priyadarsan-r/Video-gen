@@ -95,10 +95,12 @@ def wait(S, now):
     """GitHub can start a run hours late, even after midnight. So the clock decides, not the start: post at the set time or not at all."""
     h, m = map(int, S['time'].split(':')); w = (now().replace(hour=h, minute=m, second=0, microsecond=0) - now()).total_seconds()
     if w > EARLY * 3600 or w < -LATE * 3600: print(f'It is {now():%H:%M}, too far from {S["time"]}, so nothing is posted'); return False
+    mine = int(os.environ.get('GITHUB_RUN_ID', 0)); first = lambda: not [r for r in store.gh(f'repos/{store.REPO}/actions/workflows/post-daily.yml/runs?status=in_progress')['workflow_runs'] if r['id'] < mine]      # of several runs at once, only the oldest stays
+    if not first(): print('Another run is waiting or posting already'); return False
     if w > 0:
-        others = [r for r in store.gh(f'repos/{store.REPO}/actions/workflows/post-daily.yml/runs?status=in_progress&event=schedule')['workflow_runs'] if str(r['id']) != os.environ.get('GITHUB_RUN_ID')]
-        if others: print('Another run is waiting already'); return False
-        print(f'Waiting {w / 60:.0f} minutes, until {S["time"]}', flush=True); time.sleep(w); subprocess.run(['git', 'pull', '-q', '--ff-only'], check=True)
+        print(f'Waiting {w / 60:.0f} minutes, until {S["time"]}', flush=True); time.sleep(w)
+        if not first(): print('An older run is posting'); return False
+    subprocess.run(['git', 'pull', '-q', '--ff-only'], check=True)
     return True
 def main(do):
     load = lambda: (json.load(open('schedule.json')), json.load(open('posted.json'))); S, P = load(); now = lambda: dt.datetime.now(zoneinfo.ZoneInfo(S['zone'])); today = str(now().date()); over = lambda: any(x.get('slot', x['date']) == today for x in P['posts'])
