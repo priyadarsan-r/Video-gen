@@ -1,0 +1,29 @@
+{
+ "series": "The Basement",
+ "title": "Part 2",
+ "name": "Two Stories",
+ "look": "film",
+ "lead": "mia",
+ "bed": "rain",
+ "caption": "THE BASEMENT, Part 2 of 4\n\nHe raised her. He also stole her. Now a stranger says she's the real mother.\n\nWho is lying, Dad or Nora?\n\n#shortdrama #thriller #animation #3danimation #plottwist #suspense #reels\n\nCharacters based on Rain Rig and Snow Rig (CC) Blender Foundation | studio.blender.org (CC BY 4.0, changed)",
+ "shots": [
+  {"who": "dad", "room": "basement", "move": "stare", "hook": "He raised her. He also stole her.", "cam": "close", "min": 1.5, "fx": ["hit@.1"]},
+  {"who": "dad", "room": "basement", "move": "explain", "say": "I stole you. And I'd do it again."},
+  {"who": "mia", "room": "basement", "move": "shock", "say": "From my mother?", "cam": "left"},
+  {"who": "dad", "room": "basement", "move": "angry", "say": "From the woman texting you. Nora.", "cam": "right", "fx": ["thunder@0"]},
+  {"chat": "Unknown", "msg": "Has he told you I'm dangerous yet?", "time": "9:44", "old": [["Today", "He is not your father."]]},
+  {"who": "mia", "room": "basement", "move": "dread", "hook": "She knew he would say that.", "cam": "left", "min": 1.7},
+  {"who": "dad", "room": "basement", "move": "plead", "say": "I played dead so she'd stop looking."},
+  {"who": "mia", "room": "basement", "move": "cry", "say": "I cried at your grave, Dad.", "cam": "close"},
+  {"ring": "Nora"},
+  {"call": "nora", "room": "livingnight", "move": "gentle", "say": "Lily. You look just like her.", "selfroom": "basement", "selfmove": "listen", "min": 2.0},
+  {"call": "nora", "room": "livingnight", "move": "smirk", "say": "Like me, I mean.", "selfroom": "basement", "selfmove": "question", "fx": ["hit@.1"]},
+  {"who": "dad", "room": "basement", "move": "shout", "say": "Don't tell her where you are!", "how": "loud", "cam": "low"},
+  {"call": "nora", "room": "street", "move": "stare", "say": "I'm already outside, sweetheart.", "selfroom": "basement", "selfmove": "shock", "fx": ["boom@.2"]},
+  {"split": [{"who": "dad", "room": "basement", "move": "plead"}, {"who": "nora", "room": "street", "move": "angry"}], "lines": [{"who": "dad", "say": "She's lying."}, {"who": "nora", "say": "He's lying."}], "hook": "One of them is lying."},
+  {"who": "dad", "room": "basement", "move": "cry", "say": "Mia, please.", "cam": "close"},
+  {"who": "mia", "room": "basement", "move": "stare", "say": "My name is Lily.", "how": "slow", "cam": "close", "fx": ["hit@.2"]},
+  {"who": "dad", "room": "street", "move": "scream", "say": "Mia!", "how": "loud", "fx": ["lock@0", "traffic@.1:1.6"], "min": 1.5},
+  {"end": "Who is lying? Dad or Nora?", "sub": "Part 3 tomorrow"}
+ ]
+}

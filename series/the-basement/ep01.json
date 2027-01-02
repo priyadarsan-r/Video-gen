@@ -1,0 +1,27 @@
+{
+ "series": "The Basement",
+ "title": "Part 1",
+ "name": "Missing",
+ "look": "film",
+ "lead": "mia",
+ "bed": "rain",
+ "caption": "THE BASEMENT, Part 1 of 4\n\nShe found her own missing-child poster in her dad's basement.\n\nWould you run?\n\n#shortdrama #thriller #animation #3danimation #plottwist #suspense #reels\n\nCharacters based on Rain Rig and Snow Rig (CC) Blender Foundation | studio.blender.org (CC BY 4.0, changed)",
+ "shots": [
+  {"insert": "photowall", "hook": "She found her own missing poster.", "fx": ["hit@.2"], "min": 1.9},
+  {"who": "mia", "room": "basement", "move": "shock", "say": "That's me.", "how": "whisper", "cam": "right"},
+  {"insert": "poster", "min": 1.7, "fx": ["hit@.1"]},
+  {"who": "mia", "room": "basement", "move": "question", "say": "Who is Lily?", "cam": "left"},
+  {"insert": "birthdays", "who": "mia", "say": "Every birthday. Every single year.", "how": "whisper"},
+  {"chat": "Unknown", "msg": "He is not your father.", "time": "9:41"},
+  {"who": "mia", "room": "basement", "move": "recoil", "cam": "low", "fx": ["heartbeat@0:1.5"]},
+  {"who": "mia", "room": "basement", "move": "dread", "lines": [{"who": "dad", "say": "Kiddo? Are you down there?", "how": "door"}], "hook": "He's coming down.", "fx": ["steps@.6:1.6"]},
+  {"note": "Keep her away from", "by": "Anna"},
+  {"who": "mia", "room": "basement", "move": "whisper", "say": "From who?", "how": "whisper", "cam": "close"},
+  {"who": "dad", "room": "basement", "move": "stare", "say": "You weren't supposed to find this.", "how": "slow", "cam": "low", "fx": ["boom@0"]},
+  {"who": "mia", "room": "basement", "move": "angry", "say": "Is this little girl me?", "cam": "right"},
+  {"who": "dad", "room": "basement", "move": "nod", "hook": "Look at his face.", "cam": "close", "min": 1.8, "fx": ["heartbeat@0:1.8"]},
+  {"who": "mia", "room": "basement", "move": "plead", "say": "Did you steal me?", "cam": "close"},
+  {"who": "dad", "room": "basement", "move": "cry", "say": "Yes.", "how": "slow", "cam": "close", "fx": ["hit@.2"], "min": 1.9},
+  {"end": "Would you run?", "sub": "Part 2 tomorrow"}
+ ]
+}

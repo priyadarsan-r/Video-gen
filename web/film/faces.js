@@ -12,5 +12,5 @@ export function muscles(F) {   // expression values -> recorded shapes, going th
   const w = {}, g = k => F[k] ?? 0; for (const k of SIDE) for (const s of 'LR') w[k + s] = g(k) + g(k + s); for (const k of ['jawL', 'lipUp', 'lipDown', 'lipPress', 'pout', 'pucker', 'mouthL', 'rollIn', 'rollOut', 'noseUp']) w[k] = g(k);
   const steps = (x, n) => { const o = Array(n + 1).fill(0), q = Math.max(0, Math.min(1, x)) * n, i = Math.min(n - 1, q | 0); o[i] = 1 - (q - i); o[i + 1] += q - i; return o; };
   for (const s of 'LR') { const b = Math.max(0, Math.min(1, w['blink' + s] + .30 * w['lidDown' + s])), t = steps(b, 3); [1, 2, 3].forEach(i => { w[`blink${i}${s}`] = t[i]; }); delete w['blink' + s]; w['lidDown' + s] = 0; w['wide' + s] *= 1 - b; w['squint' + s] *= 1 - .55 * b; w['cheek' + s] = Math.min(1.1, w['cheek' + s]); }
-  const j = steps(g('jaw') * .92, 3); [1, 2, 3].forEach(i => { w['jaw' + i] = j[i]; }); w.lipPress *= 1 - Math.min(1, g('jaw') * 3); return w;
+  const j = steps(g('jaw') * .92, 3); [1, 2, 3].forEach(i => { w['jaw' + i] = j[i]; }); w.pucker *= .5; w.lipPress *= 1 - Math.min(1, g('jaw') * 3); return w;
 }

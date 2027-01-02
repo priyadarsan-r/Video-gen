@@ -17,6 +17,7 @@ One folder per story: `series/<short-name>/ep01.json` to `ep07.json`. Check with
 - Video call: `{"call":"leo","room":"taxi","move":"talk","say":"...","selfroom":"study","selfmove":"listen"}`
 - Two people in slanted panels: `{"split":[{"who":"mia","room":"study","move":"angry"},{"who":"leo","room":"street","move":"cry"}],"lines":[{"who":"mia","say":"..."}]}`
 - Handwritten note: `{"note":"...","by":"Dad"}`
+- Object close-up: `{"insert":"poster"}`, any picture in `assets/inserts` (poster, photowall, birthdays, powder, teacup, empty, plantpot, cake, clock48, clock52, clock59, clock12); add `"who"` and `"say"` for a voice over it
 - End card: `{"end":"Question?","from":"Dad","msg":"optional last message","sub":"Part 3 tomorrow"}`
 - `{"insert":"photo|feet|feetgone|latch|lock"}` belong to Wrong Number (Dad's photo and the red door).
 

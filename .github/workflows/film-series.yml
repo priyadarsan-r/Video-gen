@@ -1,0 +1,23 @@
+name: Make film series
+# Makes the parts of a series with the three.js film characters, one after the other, for a first look. Never stored for posting.
+on:
+  push: { branches: [film-look], paths: ["series/the-basement/**", ".github/workflows/film-series.yml"] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: film-series, cancel-in-progress: false }
+jobs:
+  part:
+    strategy: { max-parallel: 1, fail-fast: false, matrix: { n: ["01", "02", "03", "04"] } }
+    uses: ./.github/workflows/make-episode.yml
+    with: { file: "series/the-basement/ep${{ matrix.n }}.json", name: "basement-${{ matrix.n }}", machines: "[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18]", keep: false }
+  show:
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # kept in a draft page that only the owner sees; the daily post never looks there
+      - run: |
+          gh release view basement-test -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create basement-test -R "$GITHUB_REPOSITORY" --draft --title "First look: The Basement" --notes "The four parts, for checking before anything is posted."
+          for n in 01 02 03 04; do gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n "basement-$n" -D "$n" && mv "$n/ep.mp4" "basement-$n.mp4" && gh release upload basement-test "basement-$n.mp4" --clobber -R "$GITHUB_REPOSITORY"; done; ls -l *.mp4
+        env: { GH_TOKEN: "${{ github.token }}" }

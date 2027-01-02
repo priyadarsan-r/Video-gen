@@ -8,7 +8,7 @@ FF = shutil.which('ffmpeg') or __import__('imageio_ffmpeg').get_ffmpeg_exe()
 A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--scale', type=float, default=1); A.add_argument('--from', dest='a', type=float, default=0); A.add_argument('--to', dest='b', type=float, default=0); A.add_argument('--stills'); A.add_argument('--share'); A.add_argument('--join', type=int); a = A.parse_args()
 cv2.setNumThreads(1); W, H = int(1080 * a.scale) // 2 * 2, int(1920 * a.scale) // 2 * 2; FPS = 24; F, S = 'build/f', 'build/scr'
 EP = json.load(open('build/ep.json')); VO = json.load(open('build/voices.json')); ROOMS = 'assets/rooms'; PLACE = json.load(open('rooms.json')); CAST = json.load(open('cast.json'))
-SH = {x['id']: x for x in EP['shots']}; SHOTS = [(x['start'], x['id']) for x in EP['shots']]; SH = {**SH, **{f"{x['id']}_{'ab'[k]}": {**x, **q, 'room': q.get('room', x.get('room'))} for x in EP['shots'] if x['type'] == 'split' for k, q in enumerate(x['split'])}, **{x['id'] + '_self': {'type': 'person', 'room': x['selfroom'], 'dark': x.get('dark')} for x in EP['shots'] if x['type'] == 'call' and 'selfroom' in x}}
+SH = {x['id']: x for x in EP['shots']}; SHOTS = [(x['start'], x['id']) for x in EP['shots']]; [x.update(dur=e - x['start']) for x, e in zip(EP['shots'], [y['start'] for y in EP['shots'][1:]] + [EP['duration']])]; SH = {**SH, **{f"{x['id']}_{'ab'[k]}": {**x, **q, 'room': q.get('room', x.get('room'))} for x in EP['shots'] if x['type'] == 'split' for k, q in enumerate(x['split'])}, **{x['id'] + '_self': {'type': 'person', 'room': x['selfroom'], 'dark': x.get('dark')} for x in EP['shots'] if x['type'] == 'call' and 'selfroom' in x}}
 FILM = EP.get('look') == 'film'      # cartoon-film look: soft real rooms and light; otherwise painted anime
 sm = lambda k: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, k)))
 wob = lambda t, s=0: (math.sin(t * 1.1 + s) + .6 * math.sin(t * 2.3 + s * 2.1 + 1) + .35 * math.sin(t * 4.1 + s * 3.7 + 2)) / 1.95
@@ -103,7 +103,7 @@ def torch(im, t):
     """No power: only a phone light that wanders over the face."""
     x, y = .5 + .05 * wob(t * 1.4, 2), .40 + .03 * wob(t * 1.2, 6); d = ((XX - x) / .44) ** 2 + ((YY / H - y) / .30) ** 2; return im * (.50 + 1.25 * np.exp(-d))[..., None]
 def police(im, t):
-    k = .5 + .5 * math.sin(t * 9); a = np.exp(-(XX / .55) ** 2)[..., None]; b = np.exp(-((1 - XX) / .55) ** 2)[..., None]; return im * 1.06 + a * np.float32([.08, .03, .55]) * k * .42 + b * np.float32([.70, .16, .05]) * (1 - k) * .42
+    k = .5 + .5 * math.sin(t * 9); im = im * .82 if FILM else im; a = np.exp(-(XX / .55) ** 2)[..., None]; b = np.exp(-((1 - XX) / .55) ** 2)[..., None]; return im * 1.06 + a * np.float32([.08, .03, .55]) * k * (.30 if FILM else .42) + b * np.float32([.70, .16, .05]) * (1 - k) * (.27 if FILM else .42)
 def doorgap(im, t, h):
     """Seen through a door held by its chain: the door on the left, the frame on the right."""
     if 'gap' not in C:
@@ -134,6 +134,7 @@ def shot(name, t, T):
         P = []
         for k, sd in enumerate('ab'): f, q = acted(f'{name}_{sd}', t); P.append(cam(over(room(f'{name}_{sd}', q['cam'], t), f), 1.0, H_['x'], (-.36 if k == 0 else .36) + H_['y'] + (1 - sm(t / .22)) * (-.5 if k == 0 else .5), 0))
         e = (.50 + .055 * (1 - 2 * XX)) * H - YY; g = 5 * W / 1080; m = ((e / 1.5) + .5).clip(0, 1)[..., None]; line = (1 - (np.abs(e) - g).clip(0, 2) / 2)[..., None]; return (P[0] * m + P[1] * (1 - m)) * (1 - line) + line
+    if ty == 'still': L = s['dur']; k = t / max(L, 1); k = k if s['push'] > 0 else 1 - k; return cam(img(f"assets/inserts/{s['pic']}.jpg")[..., :3] * (1 + .03 * wob(t * 7)), 1.05 + .13 * abs(s['push']) * k, H_['x'] * .8, H_['y'] * .8, H_['r'] * .8, (.5, .46))
     if ty == 'note': return cam(img(f'{S}/{name}.png'), 1.06 + .10 * sm(t / 2.2), H_['x'], H_['y'] + .12 * (1 - sm(t / .25)), H_['r'] + 1.5 * t, (.5, .46))
     if ty == 'end': m = s['msgAt']; return cam(lay(lay(lay(np.zeros((H, W, 3), np.float32), f'{S}/end_a.png', sm(t / .15)), f'{S}/end_b.png', sm((t - m) / .15)), f'{S}/end_c.png', sm((t - m - .35) / .25)), 1 + .07 * t / 3 + .05 * math.exp(-max(0, t - m) * 9) * (t > m), .006 * math.exp(-max(0, t - m) * 7) * math.sin(t * 90) * (t > m))
     f, q = acted(name, t); im = room(name, q['cam'], t); im = focus(im * .75, t, 0) if on(name, t) else im; im = over(im, f); im = doorgap(im, t, H_) if s.get('gap') else im; im = torch(im, t) if s.get('dark') else im; return police(im, t) if s.get('police') else im
@@ -142,7 +143,7 @@ VX, VY = np.meshgrid(np.linspace(-1, 1, W, dtype=np.float32), np.linspace(-1, 1,
 def finish(im, name, t, T):
     if SH[name]['type'] != 'end':
         sml = cv2.resize(im, (W // 8, H // 8), interpolation=cv2.INTER_AREA); gl = cv2.resize(cv2.GaussianBlur((sml - .5).clip(0, 1), (0, 0), W / 8 * .03), (W, H)); im = im + gl * .35     # light spreading in the hazy air
-        if SH[name]['type'] in ('person', 'photo', 'hall', 'latch', 'lock', 'split'):   # dust, seen only where light passes
+        if SH[name]['type'] in ('person', 'photo', 'still', 'hall', 'latch', 'lock', 'split'):   # dust, seen only where light passes
             lit = cv2.resize(cv2.GaussianBlur(sml, (0, 0), W / 8 * .10), (W, H)); D = np.zeros((H, W), np.float32)
             for x, y, z, p, q, b in DU:
                 sp = .4 + z; X = (x + .012 * T * (q - .5) * 2 + .02 * math.sin(T * .5 * sp + p * 6.3)) % 1 * W; Y = (y - .010 * T * sp + .012 * math.sin(T * .7 + q * 6.3)) % 1 * H; r = (.8 + 5.5 * z ** 3) * W / 1080; o = (.35 + .65 * b) / (1 + z * z * 5) * (.6 + .4 * math.sin(T * 1.4 * sp + p * 20)); cv2.circle(D, (int(X * 16), int(Y * 16)), int(r * 16), float(o), -1, cv2.LINE_AA, 4)

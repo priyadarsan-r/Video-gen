@@ -1,0 +1,31 @@
+{
+ "series": "The Basement",
+ "title": "Part 3",
+ "name": "Tea",
+ "look": "film",
+ "lead": "mia",
+ "bed": "quiet",
+ "time": "11:44",
+ "caption": "THE BASEMENT, Part 3 of 4\n\nDon't drink the tea.\n\nDid she drink it?\n\n#shortdrama #thriller #animation #3danimation #plottwist #suspense #reels\n\nCharacters based on Rain Rig and Snow Rig (CC) Blender Foundation | studio.blender.org (CC BY 4.0, changed)",
+ "shots": [
+  {"insert": "powder", "hook": "Don't drink it.", "min": 1.9, "fx": ["hit@.3"]},
+  {"who": "nora", "room": "livingnight", "move": "gentle", "say": "Drink, sweetheart. You're freezing."},
+  {"who": "mia", "room": "livingnight", "move": "happycry", "say": "Thank you... Mom."},
+  {"who": "leo", "room": "basement", "move": "question", "say": "Why does Nora want her now?"},
+  {"who": "dad", "room": "basement", "move": "explain", "say": "At midnight she turns 25. She inherits everything.", "speak": "At midnight she turns twenty-five. She inherits everything."},
+  {"who": "leo", "room": "basement", "move": "think", "say": "And if she doesn't make it?", "cam": "close"},
+  {"who": "dad", "room": "basement", "move": "dread", "say": "Nora gets it all.", "how": "slow", "hook": "Now you know. Mia doesn't.", "cam": "close", "fx": ["hit@.1"]},
+  {"insert": "teacup", "min": 1.3, "fx": ["heartbeat@0:1.3"]},
+  {"insert": "clock48", "min": 1.2, "fx": ["tick@0:1.2"]},
+  {"note": "Keep her away from my sister.", "by": "Anna", "fx": ["hit@.3"]},
+  {"who": "leo", "room": "basement", "move": "shock", "say": "Nora isn't her mother.", "cam": "low"},
+  {"who": "dad", "room": "basement", "move": "grieve", "say": "Her mother drank Nora's tea too.", "how": "slow", "cam": "close"},
+  {"chat": "Dad", "who": "mia", "room": "livingnight", "msg": "Don't drink the tea.", "time": "11:49"},
+  {"who": "mia", "room": "livingnight", "move": "horror", "hook": "Don't look up.", "cam": "close", "min": 1.8, "fx": ["heartbeat@0:1.8"]},
+  {"who": "nora", "room": "livingnight", "move": "smirk", "say": "Something wrong, Lily?", "how": "slow", "cam": "close"},
+  {"who": "mia", "room": "livingnight", "move": "nod", "say": "No. It's perfect."},
+  {"who": "nora", "room": "livingnight", "move": "stare", "cam": "low", "min": 1.3},
+  {"insert": "empty", "min": 1.9, "fx": ["hit@.1"]},
+  {"end": "Did she drink it?", "sub": "Last part tomorrow"}
+ ]
+}

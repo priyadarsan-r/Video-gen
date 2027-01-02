@@ -1,0 +1,33 @@
+{
+ "series": "The Basement",
+ "title": "Part 4",
+ "name": "Midnight",
+ "look": "film",
+ "lead": "mia",
+ "bed": "quiet",
+ "time": "11:53",
+ "caption": "THE BASEMENT, Part 4 of 4\n\nEight minutes to midnight. The last part.\n\nWould you forgive him?\n\n#shortdrama #thriller #animation #3danimation #plottwist #suspense #reels\n\nCharacters based on Rain Rig and Snow Rig (CC) Blender Foundation | studio.blender.org (CC BY 4.0, changed)",
+ "shots": [
+  {"insert": "clock52", "hook": "Eight minutes to midnight.", "min": 1.5, "fx": ["tick@0:1.5"]},
+  {"who": "mia", "room": "livingnight", "move": "listen", "face": "sleepy", "cam": "tilt", "min": 1.5},
+  {"who": "nora", "room": "livingnight", "move": "gentle", "say": "Sleepy, sweetheart?"},
+  {"who": "mia", "room": "livingnight", "move": "whisper", "say": "What did you put in it?", "how": "whisper", "cam": "close"},
+  {"who": "nora", "room": "livingnight", "move": "smirk", "say": "The same thing I gave your mother.", "how": "slow", "cam": "close", "fx": ["boom@0"]},
+  {"who": "mia", "room": "livingnight", "move": "question", "say": "You're my mother."},
+  {"who": "nora", "room": "livingnight", "move": "laugh", "say": "I'm her sister. She trusted me too.", "hook": "The mask is off.", "cam": "low"},
+  {"who": "nora", "room": "livingnight", "move": "stare", "say": "By midnight, everything is mine.", "cam": "left"},
+  {"who": "mia", "room": "livingnight", "move": "stand", "say": "Thank you. That's all I needed.", "cam": ["close", "close"], "fx": ["hit@0"]},
+  {"insert": "plantpot", "hook": "She never drank it.", "min": 1.9, "fx": ["hit@.1"]},
+  {"call": "dad", "room": "street", "move": "angry", "say": "We heard every word, Nora.", "selfroom": "livingnight", "selfmove": "smirk"},
+  {"who": "nora", "room": "livingnight", "move": "horror", "police": 1, "cam": "close", "min": 1.7, "fx": ["siren@0:3"]},
+  {"insert": "clock12", "min": 1.4, "fx": ["tick@0:1.4"]},
+  {"who": "dad", "room": "street", "move": "plead", "say": "I'm so sorry, Lily.", "police": 1, "fx": ["piano@0:12"]},
+  {"who": "mia", "room": "street", "move": "stare", "say": "My name is Mia.", "cam": "close"},
+  {"who": "dad", "room": "street", "move": "cry", "cam": "close", "min": 1.6},
+  {"who": "mia", "room": "street", "move": "happycry", "say": "You stole me. And you saved me."},
+  {"split": [{"who": "mia", "room": "street", "move": "plead"}, {"who": "dad", "room": "street", "move": "nod"}], "lines": [{"who": "mia", "say": "No more secrets."}, {"who": "dad", "say": "Never again."}]},
+  {"insert": "cake", "who": "leo", "say": "Happy birthday. I remembered this time.", "min": 1.8},
+  {"who": "mia", "room": "home", "move": "laugh", "cam": "close", "min": 1.5},
+  {"end": "Would you forgive him?", "sub": "New story tomorrow"}
+ ]
+}

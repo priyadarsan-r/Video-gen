@@ -11,9 +11,10 @@ HOW = dict(normal=(1, None), whisper=(.90, 'whisper'), loud=(1.10, None), slow=(
 FOCUS = dict(scream=(0, 9), shock=(.25, 1.1), panic=(.35, 9), horror=(.45, 1.5), shout=(.1, 9), recoil=(.05, .5)); GLOOM = dict(panic=(.20, .60), horror=(.16, .56), recoil=(.16, .52), scream=(.12, .62), dread=(.16, .56))
 SFX = 'hit boom buzz message thunder doorbell heartbeat ringtone airport riser creak lock knock steps siren tick powerdown piano traffic whoosh'.split(); CAMS = 'close wide left right low high tilt far'.split()
 INSERT = dict(feet=('hall', 1.9), feetgone=('hall', 2.8), latch=('latch', 2.2), lock=('lock', 1.8), photo=('photo', 1.6))
+STILL = {p.stem: ('still', 1.7) for p in pathlib.Path('assets/inserts').glob('*.jpg')}; INSERT.update(STILL)      # close-ups of objects: any picture in assets/inserts
 FACES = re.findall(r"(\w+): \{(?! ref)", re.search(r"const FACE = \{(.*?)\};\n", open('web/stage.js').read(), re.S)[1])
 def lines(s, who):
-    L = s.get('lines') or ([{'who': who, 'say': s['say'], 'how': s.get('how'), **({'label': s['label']} if s.get('label') else {})}] if s.get('say') else [])
+    L = s.get('lines') or ([{'who': who, 'say': s['say'], 'how': s.get('how'), **({'speak': s['speak']} if s.get('speak') else {}), **({'label': s['label']} if s.get('label') else {})}] if s.get('say') else [])
     return [dict(l, who=l.get('who', who), how=l.get('how') or s.get('how') or ('call' if s.get('call') and l.get('who', who) == s['call'] else 'normal')) for l in L]
 def check(p):
     d = json.load(open(p)); bad = []; no = lambda i, m: bad.append(f'{p}: shot {i + 1}: {m}')
@@ -72,6 +73,7 @@ def build(p, V):
         elif 'split' in s: q.update(type='split', split=s['split'], room=s.get('room')); dur = max(2.0, speech)
         elif 'insert' in s:
             ty, dur = INSERT[s['insert']]; q.update(type=ty, who=s.get('who', lead)); dur = max(dur, speech)
+            if ty == 'still': q['pic'] = s['insert']; q['push'] = s.get('push', 1)
             if s['insert'] == 'feetgone': q['dark'] = 1.0; fx = ['creak@1.0', 'heartbeat@.1:2.3']
             if s['insert'] == 'lock': fx = ['creak@.05', 'lock@1.55']
         elif 'note' in s: q.update(type='note', note=s['note'], by=s.get('by')); dur = max(1.9, .8 + .27 * len(s['note'].split())); fx = ['whoosh@0']
