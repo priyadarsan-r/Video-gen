@@ -6,7 +6,7 @@ from kokoro_onnx import Kokoro
 SR = 48000
 ep = json.load(open("build/ep.json")); out = pathlib.Path("build"); out.mkdir(parents=True, exist_ok=True)
 models = pathlib.Path(sys.argv[1])
-kokoro = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
+kokoro = None if all(l.get('take') for l in ep['lines']) else Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
 rng = np.random.default_rng(7)
 
 def band(x, lo=None, hi=None, order=4):
@@ -40,14 +40,24 @@ FX = {
     "door_dark": lambda x: reverb(band(resample_poly(x, 113, 100), 70, 2300, 2), 1.1, .4, 2000),
     "call": lambda x: np.tanh(band(x, 280, 5200, 2) * 2.2) / 1.6,
 }
+# Recorded takes are already acted: they only get the sound of the place.
+LIVE = {
+    None: lambda x: reverb(band(x, 70), .30, .07),
+    "whisper": lambda x: reverb(band(x, 90), .28, .06),
+    "door": FX["door"], "door_dark": FX["door_dark"],
+    "call": lambda x: np.tanh(band(x, 220, 6500, 2) * 1.3) / 1.2,
+}
 meta = {}
 for ln in ep["lines"]:
     v = ep["voices"][ln["who"]]
-    a, sr = kokoro.create(ln.get("say", ln["text"]), voice=v["voice"], speed=v["speed"], lang="en-us")
-    a = resample_poly(np.asarray(a, float), 2, 1)
-    loud = np.where(np.abs(a) > .02)[0]; a = a[max(loud[0] - 900, 0): loud[-1] + 2400]
+    if ln.get("take"):
+        a, sr = sf.read(ln["take"], dtype="float64"); a = resample_poly(a, SR, sr)
+        e = np.sqrt(np.convolve(a ** 2, np.ones(480) / 480, "same")); loud = np.where(e > e.max() * .03)[0]; a = a[max(loud[0] - 1400, 0): loud[-1] + 3400]; a[:240] *= np.linspace(0, 1, 240); a[-1200:] *= np.linspace(1, 0, 1200)
+    else:
+        a, sr = kokoro.create(ln.get("say", ln["text"]), voice=v["voice"], speed=v["speed"], lang="en-us"); a = resample_poly(np.asarray(a, float), 2, 1)
+        loud = np.where(np.abs(a) > .02)[0]; a = a[max(loud[0] - 900, 0): loud[-1] + 2400]
     spoken = len(a) / SR
-    a = FX[v.get("fx")](a / np.abs(a).max()); a *= .1 / np.sqrt((a ** 2).mean())
+    a = (LIVE if ln.get("take") else FX)[v.get("fx")](a / np.abs(a).max()); a *= .1 / np.sqrt((a ** 2).mean())
     sf.write(out / f"{ln['id']}.wav", a.astype("float32"), SR)
     hop = SR // ep["fps"]; env = np.array([np.sqrt((a[i:i + hop] ** 2).mean()) for i in range(0, len(a), hop)])
     meta[ln["id"]] = {"dur": len(a) / SR, "spoken": spoken, "env": [round(float(e), 3) for e in np.clip(env / (env.max() * .8), 0, 1)]}

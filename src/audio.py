@@ -86,7 +86,7 @@ for s in ep["shots"]:
     if s["type"] == "end": g[int(s["start"] * SR):] *= .12
 vo, duck = np.zeros(N), np.ones(N)
 for l in ep["lines"]:
-    x, _ = sf.read(f"{B}/{l['id']}.wav"); q = int(l["t"] * SR); m = min(len(x), N - q); vo[q: q + m] += x[:m] * (.6 if "whisper" in (l["who"], l.get("how")) else 1.25); duck *= dip(l["t"], l["t"] + len(x) / SR, .5)
+    x, _ = sf.read(f"{B}/{l['id']}.wav"); q = int(l["t"] * SR); m = min(len(x), N - q); vo[q: q + m] += x[:m] * ((.85 if l.get("how") == "whisper" else 1.45 if l.get("how") == "loud" else 1.25) if l.get("take") else .6 if "whisper" in (l["who"], l.get("how")) else 1.25); duck *= dip(l["t"], l["t"] + len(x) / SR, .5)
 mix = amb * (g * duck)[:, None] + (fx * (1 - .55 * (1 - duck) * 2 * .7))[:, None] * .8 + vo[:, None] * 1.5
 mix[-SR // 2:] *= np.linspace(1, 0, SR // 2)[:, None]
 sf.write(f"{B}/audio.wav", (np.tanh(mix * 1.1) * .9).astype("float32"), SR)

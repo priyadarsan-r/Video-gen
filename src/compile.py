@@ -2,7 +2,7 @@
 usage: compile.py script.json plan    checks the script and lists the lines to speak
        compile.py script.json time    after the voices are made: sets every cut to the real length of the lines
        compile.py --check script.json ...   only checks"""
-import json, pathlib, re, sys
+import hashlib, json, pathlib, re, sys
 CAST, ROOMS = json.load(open('cast.json')), json.load(open('rooms.json'))
 MOVES = re.findall(r"^  (\w+): \{ ref: ([\d.]+)|(?<=\}, )(\w+): \{ ref: ([\d.]+)", re.search(r"export const MOVES = \{(.*?)\n/\*\*", open('src/acting.mjs').read(), re.S)[1], re.M)
 FILM = {p.stem for p in pathlib.Path('assets/film').glob('*.json')}
@@ -14,7 +14,7 @@ INSERT = dict(feet=('hall', 1.9), feetgone=('hall', 2.8), latch=('latch', 2.2), 
 STILL = {p.stem: ('still', 1.7) for p in pathlib.Path('assets/inserts').glob('*.jpg')}; INSERT.update(STILL)      # close-ups of objects: any picture in assets/inserts
 FACES = re.findall(r"(\w+): \{(?! ref)", re.search(r"const FACE = \{(.*?)\};\n", open('web/stage.js').read(), re.S)[1])
 def lines(s, who):
-    L = s.get('lines') or ([{'who': who, 'say': s['say'], 'how': s.get('how'), **({'speak': s['speak']} if s.get('speak') else {}), **({'label': s['label']} if s.get('label') else {})}] if s.get('say') else [])
+    L = s.get('lines') or ([{'who': who, 'say': s['say'], 'how': s.get('how'), **({'speak': s['speak']} if s.get('speak') else {}), **({'act': s['act']} if s.get('act') else {}), **({'label': s['label']} if s.get('label') else {})}] if s.get('say') else [])
     return [dict(l, who=l.get('who', who), how=l.get('how') or s.get('how') or ('call' if s.get('call') and l.get('who', who) == s['call'] else 'normal')) for l in L]
 def check(p):
     d = json.load(open(p)); bad = []; no = lambda i, m: bad.append(f'{p}: shot {i + 1}: {m}')
@@ -62,6 +62,10 @@ def build(p, V):
         for l in ls:
             key = f'{l["who"]}.{l["how"]}'; c, h = CAST[l['who']], HOW[l['how']]; voices[key] = dict(voice=c['voice'], speed=round(c.get('speed', 1) * h[0], 3), fx=h[1]); n += 1; lid = f'l{n:02d}'; seen = l['who'] in (s.get('who'), s.get('call'), *[x['who'] for x in s.get('split', [])]); e = dict(id=lid, who=key, how=l['how'], shot=sid, speaker=l['who'], text=l['say'], t=round(t + at, 3))
             if l.get('speak'): e['say'] = l['speak']
+            if l.get('act'):      # a recorded, acted take of exactly this line (tools/voices); without one the built-in voice speaks
+                k = pathlib.Path('assets/voices') / (l['who'] + '-' + hashlib.sha1(f"{l['who']}|{l.get('speak') or l['say']}|{l['act']}".encode()).hexdigest()[:10] + '.flac')
+                if k.exists(): e['take'] = str(k)
+                else: print(f'WARNING {p}: no recording for: {l["say"]}')
             if l.get('label') or not seen or 'call' in s or 'split' in s: e['label'] = l.get('label') or l['who'].capitalize()
             if e.get('label') == lead.capitalize(): e.pop('label')
             if 'split' in s: e['y'] = 1640; e['shot'] = f'{sid}_{"ab"[int(l.get("side", next(k for k, x in enumerate(s["split"]) if x["who"] == l["who"])))]}'
