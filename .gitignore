@@ -4,3 +4,6 @@ build/
 out/
 __pycache__/
 node_modules
+out_t/
+/t.png
+/f.png
