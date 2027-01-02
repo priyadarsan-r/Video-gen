@@ -23,7 +23,7 @@ def todo(again):
     for p in scripts():
         s, e = pathlib.Path(p).parent.name, pathlib.Path(p).stem
         if (s, e) in posted or (key(p) in done.get(s, ()) and not again): continue
-        T.append(dict(file=p, name=f'{s}-{e}'))
+        film = json.load(open(p)).get('look') == 'film'; T.append(dict(file=p, name=f'{s}-{e}', machines=json.dumps(list(range(1, 17 if film else 7)))))      # the film look takes longer to draw, so it gets more machines
         if s not in D: D[s] = gh('-X', 'POST', f'repos/{REPO}/releases', '-f', f'tag_name=ready-{s}', '-f', f'name=Ready: {s}', '-F', 'draft=true', '-f', 'body=Finished episodes waiting for their day. Only the owner of this repository can see this page.')     # made here once, because many episodes finish at the same time
     print(json.dumps(T))
 def upload(release, path, name):

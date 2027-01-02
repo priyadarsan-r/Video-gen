@@ -20,6 +20,7 @@ jobs:
   episode:
     needs: plan
     if: needs.plan.outputs.todo != '[]'
-    strategy: { fail-fast: false, matrix: { include: "${{ fromJSON(needs.plan.outputs.todo) }}" } }
+    # film episodes use 16 of GitHub's 20 machines, so they go one after the other and the daily post always finds a free one
+    strategy: { fail-fast: false, max-parallel: "${{ contains(needs.plan.outputs.todo, '16]') && 1 || 7 }}", matrix: { include: "${{ fromJSON(needs.plan.outputs.todo) }}" } }
     uses: ./.github/workflows/make-episode.yml
-    with: { file: "${{ matrix.file }}", name: "${{ matrix.name }}" }
+    with: { file: "${{ matrix.file }}", name: "${{ matrix.name }}", machines: "${{ matrix.machines }}" }
