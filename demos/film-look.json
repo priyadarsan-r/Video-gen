@@ -1,13 +1,13 @@
 { "demo": 1, "look": "film", "series": "The Basement", "title": "New look test", "lead": "mia", "bed": "rain", "caption": "-",
  "shots": [
-  {"who": "mia", "room": "study", "move": "shock", "hook": "Why is MY face on this?", "fx": ["hit@.2"]},
-  {"who": "mia", "room": "study", "move": "question", "say": "Dad? Why am I on a missing poster?"},
-  {"who": "dad", "room": "study", "move": "explain", "say": "Mia. I can explain everything.", "cam": "right"},
-  {"who": "mia", "room": "study", "move": "plead", "say": "Did you steal me?", "cam": "close", "fx": ["heartbeat@0:1.6"]},
-  {"who": "dad", "room": "study", "move": "cry", "say": "Yes.", "how": "slow", "cam": "close", "fx": ["hit@.2"]},
-  {"who": "nora", "room": "living", "move": "gentle", "say": "Hello, sweetheart. I'm your real mother.", "hook": "Do you believe her?"},
-  {"who": "nora", "room": "living", "move": "smirk", "say": "Now, drink your tea.", "how": "slow", "cam": "close"},
+  {"who": "mia", "room": "basement", "move": "shock", "hook": "Why is MY face on this?", "fx": ["hit@.2"]},
+  {"who": "mia", "room": "basement", "move": "question", "say": "Dad? Why am I on a missing poster?"},
+  {"who": "dad", "room": "basement", "move": "explain", "say": "Mia. I can explain everything.", "cam": "right"},
+  {"who": "mia", "room": "basement", "move": "plead", "say": "Did you steal me?", "cam": "close", "fx": ["heartbeat@0:1.6"]},
+  {"who": "dad", "room": "basement", "move": "cry", "say": "Yes.", "how": "slow", "cam": "close", "fx": ["hit@.2"]},
+  {"who": "nora", "room": "livingnight", "move": "gentle", "say": "Hello, sweetheart. I'm your real mother.", "hook": "Do you believe her?"},
+  {"who": "nora", "room": "livingnight", "move": "smirk", "say": "Now, drink your tea.", "how": "slow", "cam": "close"},
   {"who": "leo", "room": "street", "move": "shout", "say": "Mia! Don't drink that!", "how": "loud", "fx": ["thunder@0"]},
-  {"who": "mia", "room": "living", "move": "horror", "cam": "close", "fx": ["hit@.4"], "hook": "Too late?"},
+  {"who": "mia", "room": "livingnight", "move": "horror", "cam": "close", "fx": ["hit@.4"], "hook": "Too late?"},
   {"end": "Who is lying?", "sub": "New look test"}
  ] }

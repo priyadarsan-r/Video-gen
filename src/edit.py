@@ -71,7 +71,7 @@ def screen(kind, t):
 def room(shot, c, t, z0=1.12, soft=0):
     """The painted room behind the actor. It follows the camera of the drawing, but moves less because it is farther away."""
     soft = soft or (7 if FILM else 0); q = SH.get(shot, {}); s = q.get('set') or PLACE[q.get('room') or 'home'].get('plate', q.get('room') or 'home'); P = PLACE.get(q.get('room') or 'home'); dk = bool(q.get('dark')); k = ('room', s, soft, dk); 
-    if k not in C: p = paint(f'{ROOMS}/{s}/plate.png') * (P['gain'] if not q.get('set') else 1.35 if s in ('s07', 's10', 's11') else 1.1); p = p * np.float32([.34, .20, .15]) + np.float32([.030, .014, .010]) if dk else p; C[k] = cv2.GaussianBlur(p, (0, 0), soft * W / 1080) if soft else p
+    if k not in C: p = paint(f'{ROOMS}/{s}/plate.png') * ((P.get('film', {}).get('gain', P['gain']) if FILM else P['gain']) if not q.get('set') else 1.35 if s in ('s07', 's10', 's11') else 1.1); p = p * np.float32([.34, .20, .15]) + np.float32([.030, .014, .010]) if dk else p; C[k] = cv2.GaussianBlur(p, (0, 0), soft * W / 1080) if soft else p
     pl = C[k]
     if s == 's15' and shot == 'm10': pl = lockpatch(pl, t)
     if s in ('s03', 's05'): pl = rain(pl, t)

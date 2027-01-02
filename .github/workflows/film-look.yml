@@ -18,3 +18,18 @@ jobs:
   clip:
     uses: ./.github/workflows/make-episode.yml
     with: { file: demos/film-look.json, name: film-clip, machines: "[1,2,3,4,5,6,7,8,9,10]", keep: false }
+  show:
+    needs: [faces, clip]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: film-faces, path: out }
+      - uses: actions/download-artifact@v8
+        with: { name: film-clip, path: out }
+      # kept in a draft page that only the owner sees; the daily post never looks there
+      - run: |
+          mv out/ep.mp4 out/clip.mp4
+          gh release view look-test -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create look-test -R "$GITHUB_REPOSITORY" --draft --title "Look test" --notes "Faces picture and talking clip of the film look."
+          gh release upload look-test out/faces.png out/clip.mp4 --clobber -R "$GITHUB_REPOSITORY"
+        env: { GH_TOKEN: "${{ github.token }}" }

@@ -36,7 +36,7 @@ def reshape(b, w):
     b['er'] *= w.k; return b
 CFG = dict(
   mia=dict(base='mia', tone=lin('#e8b193'), lips=lin('#c96a62'), iris=lin('#3d1f0e'), iris2=lin('#8a5024'), hair=(lin('#2b170e'), lin('#5d3520')), brow=lin('#4a2b1b'), eye=1.07),
-  nora=dict(base='mia', tone=lin('#efc2ae'), lips=lin('#8c1c2a'), iris=lin('#24594a'), iris2=lin('#5f9a80'), hair=(lin('#3f0d0b'), lin('#82211a')), brow=lin('#4b1812'), eye=.95),
+  nora=dict(base='mia', tone=lin('#e6b29c'), lips=lin('#8c1c2a'), iris=lin('#24594a'), iris2=lin('#5f9a80'), hair=(lin('#3f0d0b'), lin('#82211a')), brow=lin('#4b1812'), eye=.95),
   leo=dict(base='leo', tone=lin('#d9a07c'), lips=lin('#b86d5c'), iris=lin('#274468'), iris2=lin('#5d86b4'), hair=(lin('#14100f'), lin('#3b2a22')), brow=lin('#1d1512'), eye=1.13),
   dad=dict(base='leo', tone=lin('#dda686'), lips=lin('#b5705f'), iris=lin('#34536d'), iris2=lin('#6f95ad'), hair=(lin('#55565a'), lin('#a9a7a4')), brow=lin('#8f8b88'), eye=1.02))
 def flat(k, ez):   # lays the ears closer to the head
@@ -59,7 +59,7 @@ def make(n, parts=('head',)):
     r = R['head']; uv = r['uv'] % 1.0001; V = r['v']; ex, ey, ez = abs(b['eye'][0][0]), b['eye'][0][1], b['eye'][0][2]; col = np.zeros((len(V), 3)); x = abs(V[:, 0]); G = lambda c0, rad: np.exp(-(((np.stack([x, V[:, 1], V[:, 2]], 1) - c0) / rad) ** 2).sum(1)); col[:, 0] = np.clip(G((ex + .012, ey - .046, ez - .03), (.026, .018, .05)) + .8 * G((0, ey - .038, ez - .09), (.016, .014, .03)) + .6 * (x > .088) * G((.11, ey, .01), (.03, .05, .06)), 0, 1)
     fu = np.array([uv[i, :2] for i in np.r_[0, np.cumsum([len(f) for f in r['f']])[:-1]]]); r['ear'] = (abs(fu[:, 0] - .5) > (.33 if rain else .285)) & (fu[:, 1] > (.05 if rain else .58)) & (fu[:, 1] < (.68 if rain else .9))
     qz = (V[:, 2] - ez) / .2; hl = np.interp(qz, [-.3, .05, .22, .42, .52, .62, 1.2], [ey + .078, ey + .072, ey + .055, ey + .022, ey - .005, ey - .055, ey - .080]); em = np.zeros(len(V)); [em.__setitem__(f, 1) for f, q0 in zip(r['f'], r['ear']) if q0]; col[:, 2] = ss(hl - .004, hl + .010, V[:, 1]) * (1 - em)
-    lv = r['loops']; px = (np.clip(uv[:, 0], 0, .9999) * W).astype(int); py = (np.clip(1 - uv[:, 1], 0, .9999) * H).astype(int); np.maximum.at(col[:, 1], lv, lip[py, px]); k.scalp = col; k.lipy = float(V[col[:, 1] > .5][:, 1].mean()); print(n, 'ear faces', r['ear'].sum(), 'mouth', k.lipy - ey); k.mesh('head', V, r['f'], r['W'], uv, D=D['head'], col=col, mat='skin', o=dict(scalp=[float(x) * .45 for x in c['hair'][0]], oil=c.get('oil', 1), lip=1.0 if n in ('mia', 'nora') else .45))
+    lv = r['loops']; px = (np.clip(uv[:, 0], 0, .9999) * W).astype(int); py = (np.clip(1 - uv[:, 1], 0, .9999) * H).astype(int); np.maximum.at(col[:, 1], lv, lip[py, px]); k.scalp = col; k.lipy = float(V[col[:, 1] > .5][:, 1].mean()); print(n, 'ear faces', r['ear'].sum(), 'mouth', k.lipy - ey); k.mesh('head', V, r['f'], r['W'], uv, D=D['head'], col=col, mat='skin', o=dict(scalp=[float(x) * .10 for x in c['hair'][0]], oil=c.get('oil', 1), lip=1.0 if n in ('mia', 'nora') else .45))
     rig = lambda q, **kw: k.mesh(q, R[q]['v'], R[q]['f'], R[q]['W'], D=D.get(q), **kw)
     hd = np.zeros((1, len(JN))); hd[0, JN.index('head')] = 1
     for q in ('gumsU', 'gumsL', 'tongue', *(() if rain else ('teethU', 'teethL'))):
