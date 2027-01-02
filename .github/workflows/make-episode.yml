@@ -5,6 +5,8 @@ on:
     inputs:
       file: { type: string, required: true }
       name: { type: string, required: true }
+      machines: { type: string, default: "[1,2,3,4,5,6]" }      # one number for each drawing machine
+      keep: { type: boolean, default: true }                   # false: only a test, never stored for posting
 permissions: { contents: write }
 jobs:
   prepare:
@@ -27,7 +29,7 @@ jobs:
     needs: prepare
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { matrix: { share: [1, 2, 3, 4, 5, 6] } }
+    strategy: { matrix: { share: "${{ fromJSON(inputs.machines) }}" } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -35,7 +37,7 @@ jobs:
       - run: npm ci
       - uses: actions/download-artifact@v8
         with: { name: "${{ inputs.name }}-layers-0", path: build }
-      - run: node src/anime.mjs up/a --share ${{ matrix.share }}/6
+      - run: node src/anime.mjs up/a --share ${{ matrix.share }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@v7
         with: { name: "${{ inputs.name }}-layers-${{ matrix.share }}", path: up, retention-days: 1, compression-level: 0 }
   edit:
@@ -69,7 +71,8 @@ jobs:
       - run: python3 src/edit.py out/ep.mp4 --join 3
       - run: |
           f=$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())'); $f -hide_banner -i out/ep.mp4 -af volumedetect -f null - 2>&1 | grep -E 'Duration|Stream|max_volume|frame='; ls -l out/ep.mp4
-      - run: python3 src/store.py keep "$FILE" out/ep.mp4
+      - if: inputs.keep
+        run: python3 src/store.py keep "$FILE" out/ep.mp4
         env: { FILE: "${{ inputs.file }}", GH_TOKEN: "${{ github.token }}" }
       - uses: actions/upload-artifact@v7
         with: { name: "${{ inputs.name }}", path: out/ep.mp4, if-no-files-found: error }

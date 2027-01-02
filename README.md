@@ -21,4 +21,4 @@ Needs Python 3.13, Node 22 and Google Chrome: `npm ci && pip install -r requirem
 - `src/store.py`, `src/post.py`: keeping and posting finished episodes
 
 ## Licences
-Characters: `assets/characters/CREDITS.md`. Voices: Kokoro (Apache 2.0). three.js and three-vrm: MIT. Inter and Caveat fonts: SIL OFL.
+Characters: `assets/characters/CREDITS.md` and `assets/film/CREDITS.md`. Voices: Kokoro (Apache 2.0). three.js and three-vrm: MIT. Inter and Caveat fonts: SIL OFL.

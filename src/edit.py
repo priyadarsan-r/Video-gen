@@ -9,6 +9,7 @@ A = argparse.ArgumentParser(); A.add_argument('out'); A.add_argument('--scale', 
 cv2.setNumThreads(1); W, H = int(1080 * a.scale) // 2 * 2, int(1920 * a.scale) // 2 * 2; FPS = 24; F, S = 'build/f', 'build/scr'
 EP = json.load(open('build/ep.json')); VO = json.load(open('build/voices.json')); ROOMS = 'assets/rooms'; PLACE = json.load(open('rooms.json')); CAST = json.load(open('cast.json'))
 SH = {x['id']: x for x in EP['shots']}; SHOTS = [(x['start'], x['id']) for x in EP['shots']]; SH = {**SH, **{f"{x['id']}_{'ab'[k]}": {**x, **q, 'room': q.get('room', x.get('room'))} for x in EP['shots'] if x['type'] == 'split' for k, q in enumerate(x['split'])}, **{x['id'] + '_self': {'type': 'person', 'room': x['selfroom'], 'dark': x.get('dark')} for x in EP['shots'] if x['type'] == 'call' and 'selfroom' in x}}
+FILM = EP.get('look') == 'film'      # cartoon-film look: soft real rooms and light; otherwise painted anime
 sm = lambda k: (lambda k: k * k * (3 - 2 * k))(min(1, max(0, k)))
 wob = lambda t, s=0: (math.sin(t * 1.1 + s) + .6 * math.sin(t * 2.3 + s * 2.1 + 1) + .35 * math.sin(t * 4.1 + s * 3.7 + 2)) / 1.95
 C = {}
@@ -33,6 +34,8 @@ def acted(shot, t):
 def paint(p):
     """Turns a rendered room into a painted anime background: flat brush patches, clean edges, richer colour."""
     k = ('paint', p)
+    if k not in C and FILM:
+        im = cv2.bilateralFilter(img(p)[..., :3], 5, .06, 3); h = cv2.cvtColor(im, cv2.COLOR_BGR2HSV); h[..., 1] = (h[..., 1] * 1.10).clip(0, 1); h[..., 2] = h[..., 2] ** .92; C[k] = cv2.cvtColor(h, cv2.COLOR_HSV2BGR).clip(0, 1)
     if k not in C:
         im = (img(p)[..., :3] * 255).astype(np.uint8); s = cv2.resize(im, (540, 960), interpolation=cv2.INTER_AREA); s = cv2.pyrMeanShiftFiltering(s, 9, 16); s = cv2.edgePreservingFilter(s, flags=1, sigma_s=22, sigma_r=.28); im = cv2.resize(s, (W, H), interpolation=cv2.INTER_CUBIC); h = cv2.cvtColor(im.astype(np.float32) / 255, cv2.COLOR_BGR2HSV); h[..., 1] = (h[..., 1] * 1.12).clip(0, 1); h[..., 2] = (h[..., 2] ** .86 * 1.06).clip(0, 1); C[k] = cv2.cvtColor(h, cv2.COLOR_HSV2BGR).clip(0, 1)
     return C[k]
@@ -47,6 +50,7 @@ def mood(shot):
     return ([a * b for a, b in zip(t, (.72, .50, .42))], (1.0, .70, .40), 1) if s.get('dark') else (t, r, 1)
 def light(f, shot):
     """Sets the drawing into the scene: colour of the room, darker towards the bottom, a bright line on one side."""
+    if FILM: t = mood(shot)[0]; a = f[..., 3:]; g = np.linspace(1.02, .90, H, dtype=np.float32)[:, None, None]; return np.dstack([(f[..., :3] * np.float32(t) * g).clip(0, 1), a])
     k = ('light', shot, id(f)); t, r, sd = mood(shot); a = f[..., 3]; g = np.linspace(1.03, .88 if shot[:4] != 'call' else .95, H, dtype=np.float32)[:, None, None]; c = f[..., :3] * np.float32(t) * g; d = int(9 * W / 1080); sh = cv2.warpAffine(a, np.float32([[1, 0, -sd * d], [0, 1, d * .5]]), (W, H)); rim = cv2.GaussianBlur((a - sh).clip(0, 1), (0, 0), 1.4 * W / 1080)[..., None] * a[..., None]; 
     gm = SH.get(shot, {}).get('gloom') or (GLOOM.get(shot) if EP.get('legacy') else None)
     if gm: y0, y1 = gm; q = 1 - ((np.arange(H, dtype=np.float32) / H - y0) / (y1 - y0)).clip(0, 1)[:, None, None]; c = c * (1 - q * np.float32([.10, .24, .30]))     # the blue shadow of dread over her forehead
@@ -66,13 +70,13 @@ def screen(kind, t):
     gl = cv2.resize(cv2.GaussianBlur(cv2.resize(m[..., 0], (W // 8, H // 8)), (0, 0), W / 8 * .09), (W, H))[..., None]; im = over(bg + gl * np.float32([.30, .20, .10]), f); return im * (1 - m) + u * m
 def room(shot, c, t, z0=1.12, soft=0):
     """The painted room behind the actor. It follows the camera of the drawing, but moves less because it is farther away."""
-    q = SH.get(shot, {}); s = q.get('set') or PLACE[q.get('room') or 'home'].get('plate', q.get('room') or 'home'); P = PLACE.get(q.get('room') or 'home'); dk = bool(q.get('dark')); k = ('room', s, soft, dk); 
+    soft = soft or (7 if FILM else 0); q = SH.get(shot, {}); s = q.get('set') or PLACE[q.get('room') or 'home'].get('plate', q.get('room') or 'home'); P = PLACE.get(q.get('room') or 'home'); dk = bool(q.get('dark')); k = ('room', s, soft, dk); 
     if k not in C: p = paint(f'{ROOMS}/{s}/plate.png') * (P['gain'] if not q.get('set') else 1.35 if s in ('s07', 's10', 's11') else 1.1); p = p * np.float32([.34, .20, .15]) + np.float32([.030, .014, .010]) if dk else p; C[k] = cv2.GaussianBlur(p, (0, 0), soft * W / 1080) if soft else p
     pl = C[k]
     if s == 's15' and shot == 'm10': pl = lockpatch(pl, t)
     if s in ('s03', 's05'): pl = rain(pl, t)
     if P.get('sweep') and not q.get('set'): x = (t * .9 % 1.7) - .35; pl = pl + np.exp(-((XX - x) / .16) ** 2)[..., None] * np.float32([.10, .20, .30]) * .55
-    fl = 1 + .045 * wob(t * 7, 3); D, yw, r, tx = c; return cam(pl * np.float32([1, fl, fl]), z0 * (1 + .30 * (2.0 / max(D, .8) - 1)) if not soft else z0, .0035 * yw + .006 * wob(t * 1.3, 1), .007 * wob(t * 1.2, 4), r, (.5, .42))
+    fl = 1 + .045 * wob(t * 7, 3); D, yw, r, tx = c; return cam(pl * np.float32([1, fl, fl]), z0 * (1 + .30 * (2.0 / max(D, .8) - 1)) if not soft or FILM and z0 < 1.4 else z0, .0035 * yw + .006 * wob(t * 1.3, 1), .007 * wob(t * 1.2, 4), r, (.5, .42))
 XX = np.tile(np.linspace(0, 1, W, dtype=np.float32), (H, 1)); RN = np.random.default_rng(9).random((90, 4))
 def rain(pl, t):
     m = np.zeros((H, W), np.float32)
@@ -91,7 +95,9 @@ def focus(im, t, dark):
         for th in np.sort(g.random(110)) * 2 * math.pi: u = np.array([math.cos(th), math.sin(th)]); nn = np.array([-u[1], u[0]]); r0 = (.50 + .22 * g.random()) * W * (1 + .45 * abs(u[1])); w_ = (.004 + .012 * g.random()) * W; P = np.array([c + u * r0, c + u * 1.5 * H + nn * w_ * 3, c + u * 1.5 * H - nn * w_ * 3]); cv2.fillPoly(m, [(P * 16).astype(np.int32)], 1, cv2.LINE_AA, 4)
         C['fl', n] = m[..., None] * .62
     return im * (1 - C['fl', n]) + C['fl', n] * (np.float32([.10, .05, .07]) if dark else 1)
-def on(name, t): o = SH[name].get('focus') or (FOCUS.get(name) if EP.get('legacy') else None); return bool(o) and o[0] <= t < o[1]
+def on(name, t):
+    if FILM: return False
+    o = SH[name].get('focus') or (FOCUS.get(name) if EP.get('legacy') else None); return bool(o) and o[0] <= t < o[1]
 YY = np.tile(np.arange(H, dtype=np.float32)[:, None], (1, W))
 def torch(im, t):
     """No power: only a phone light that wanders over the face."""

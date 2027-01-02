@@ -60,7 +60,7 @@ export function perform(name, who, dur, o = {}) {
 // ---- The shots of the episode being made (build/ep.json, written by src/compile.py) ----
 export const SHOTS = {};
 if (EP.portraits.length) for (const n of EP.portraits) SHOTS['pic_' + n] = { who: n, dur: .04, face: n === 'dad' ? 'dadsmile' : 'relief', key: '#fff0dc', amb: '#a8aec8', ar: 4 / 3, cam: { dist: 1.55, look: -.01 } };
-const light = r => { const q = ROOMS[r] ?? ROOMS.home; return { key: q.key, amb: q.amb, ...(q.ki ? { ki: q.ki } : {}) }; };
+const light = r => { const q = ROOMS[r] ?? ROOMS.home; return { key: q.key, amb: q.amb, ...(q.film ? { film: q.film } : {}), ...(q.ki ? { ki: q.ki } : {}) }; };
 const add = (id, s, who, move, dur, room, o = {}) => { SHOTS[id] = { ...light(room), ...perform(move, who, dur, { ...o, speaks: EP.lines.some(l => l.shot === id && l.speaker === who) }), dur, lines: EP.lines.filter(l => l.shot === id && l.speaker === who).map(l => ({ id: l.id, at: l.t - s.start, text: l.text })) }; };
 EP.shots.forEach((s, i) => {
   const dur = (EP.shots[i + 1]?.start ?? EP.duration) - s.start;

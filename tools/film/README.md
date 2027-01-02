@@ -1,0 +1,1 @@
+How the files in `assets/film` were made. Only needed to change a character, not to make videos. `bake.py` runs in Blender and reads the Rain and Snow rigs (download them from studio.blender.org into `ch/`); `chars.py` then writes the characters.

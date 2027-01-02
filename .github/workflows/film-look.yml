@@ -1,0 +1,20 @@
+name: Show film look
+# Makes a picture of every expression and a short talking clip with the three.js film characters. Never stored for posting.
+on:
+  push: { branches: [film-look], paths: ["demos/**", ".github/workflows/film-look.yml"] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  faces:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && mkdir -p out && node src/faces.mjs out/faces.png
+      - uses: actions/upload-artifact@v7
+        with: { name: film-faces, path: out/faces.png, if-no-files-found: error }
+  clip:
+    uses: ./.github/workflows/make-episode.yml
+    with: { file: demos/film-look.json, name: film-clip, machines: "[1,2,3,4,5,6,7,8,9,10]", keep: false }

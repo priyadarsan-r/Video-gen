@@ -5,6 +5,7 @@ usage: compile.py script.json plan    checks the script and lists the lines to s
 import json, pathlib, re, sys
 CAST, ROOMS = json.load(open('cast.json')), json.load(open('rooms.json'))
 MOVES = re.findall(r"^  (\w+): \{ ref: ([\d.]+)|(?<=\}, )(\w+): \{ ref: ([\d.]+)", re.search(r"export const MOVES = \{(.*?)\n/\*\*", open('src/acting.mjs').read(), re.S)[1], re.M)
+FILM = {p.stem for p in pathlib.Path('assets/film').glob('*.json')}
 MOVES = {a or c: float(b or d) for a, b, c, d in MOVES}
 HOW = dict(normal=(1, None), whisper=(.90, 'whisper'), loud=(1.10, None), slow=(.86, None), door=(.94, 'door'), door_dark=(.82, 'door_dark'), call=(1, 'call'), call_loud=(1.12, 'call'))
 FOCUS = dict(scream=(0, 9), shock=(.25, 1.1), panic=(.35, 9), horror=(.45, 1.5), shout=(.1, 9), recoil=(.05, .5)); GLOOM = dict(panic=(.20, .60), horror=(.16, .56), recoil=(.16, .52), scream=(.12, .62), dread=(.16, .56))
@@ -26,6 +27,7 @@ def check(p):
         people = [(s.get('who'), s.get('move'), s.get('room'))] if kinds[0] == 'who' else [(s['call'], s.get('move'), s.get('room', 'airport')), (s.get('self', d['lead']), s.get('selfmove'), s.get('selfroom', 'home'))] if kinds[0] == 'call' else [(q.get('who'), q.get('move'), q.get('room', s.get('room'))) for q in s['split']] if kinds[0] == 'split' else []
         for w, m, r in people:
             if w not in CAST: no(i, f'unknown character {w}')
+            if d.get('look') == 'film' and w not in FILM: no(i, f'{w} has no film character yet')
             if m not in MOVES: no(i, f'unknown move {m}')
             if r not in ROOMS: no(i, f'unknown room {r}')
         for l in lines(s, s.get('who') or s.get('call')):
@@ -45,8 +47,8 @@ def check(p):
         prev = k
     if not S[0].get('hook') or S[0].get('say') or S[0].get('lines'): bad.append(f'{p}: the first shot must be silent and have a hook')
     if 'end' not in S[-1]: bad.append(f'{p}: the last shot must be an end card')
-    if not 14 <= len(S) <= 32: bad.append(f'{p}: {len(S)} shots, should be 14 to 32')
-    if sum('hook' in s for s in S) not in (3, 4, 5): bad.append(f'{p}: needs 3 to 5 hooks')
+    if not 14 <= len(S) <= 32 and not d.get('demo'): bad.append(f'{p}: {len(S)} shots, should be 14 to 32')
+    if sum('hook' in s for s in S) not in (3, 4, 5) and not d.get('demo'): bad.append(f'{p}: needs 3 to 5 hooks')
     return d, bad
 def build(p, V):
     d, bad = check(p)
@@ -88,7 +90,7 @@ def build(p, V):
         S.append(q); L += mine; t += dur
     if not any(x['name'] == 'riser' for x in X) and len(S) > 3: a = S[-3]['start']; X.append(dict(t=a, name='riser', dur=round(S[-1]['start'] - a, 2)))
     if not 32 <= t <= 80: print(f'WARNING {p}: {t:.0f} seconds long')
-    return dict(id=pathlib.Path(p).stem, series=d['series'].upper(), title=d['title'], duration=round(t, 3), fps=24, bed=d.get('bed', 'rain'), voices=voices, lines=L, hooks=H, sfx=sorted(X, key=lambda x: x['t']), flashes=FL, shots=S, portraits=sorted(pics))
+    return dict(id=pathlib.Path(p).stem, look=d.get('look', 'anime'), series=d['series'].upper(), title=d['title'], duration=round(t, 3), fps=24, bed=d.get('bed', 'rain'), voices=voices, lines=L, hooks=H, sfx=sorted(X, key=lambda x: x['t']), flashes=FL, shots=S, portraits=sorted(pics))
 def main():
     if sys.argv[1] == '--check':
         bad = [b for p in sys.argv[2:] if 'legacy' not in json.load(open(p)) for b in check(p)[1]]; print('\n'.join(bad) or f'{len(sys.argv) - 2} scripts are fine'); sys.exit(bool(bad))
